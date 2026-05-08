@@ -1,0 +1,88 @@
+# tickerd
+
+`tickerd` is a small daemon kernel for Cortext services.
+
+Bring a small adapter and config; get a deterministic, durable ticker daemon.
+
+The package owns the boring runtime parts that should be shared by Kinflow, Foreman, and future services:
+
+- deterministic tick loop
+- no burst catch-up after overrun
+- collapsed reconcile cadence
+- cycle identity with `trace_id`, `cycle_id`, and `causation_id`
+- health/readiness snapshots
+- structured JSONL events
+- graceful shutdown
+- fatal threshold handling
+- singleton lock and owner heartbeat
+- retry/backoff helpers
+- `active`, `suspended`, and `observe_only` modes
+- adapter-controlled side-effect blocking
+- conformance helpers for adapters
+
+The core intentionally does not contain Kinflow concepts, names, environment variables, dispatch behavior, persistence details, or provider bindings. Kinflow is expected to consume `tickerd` as an adapter.
+
+## Smallest Adoption Shape
+
+Implement these protocols from `tickerd.protocols`:
+
+- `ModeReader`
+- `WorkItemSource`
+- `WorkItemProcessor`
+- `Reconciler`
+- `EventSink`
+- `HealthSink`
+- `LockBackend`
+
+Then wire them into `RuntimeKernel` and `ForegroundRunner`.
+
+```python
+from pathlib import Path
+
+from tickerd import TickerdConfig, RuntimeKernel, ForegroundRunner
+from tickerd.events import JsonLineEventSink
+from tickerd.locks import FileLockBackend
+from tickerd.sinks import JsonFileHealthSink
+
+config = TickerdConfig()
+events = JsonLineEventSink()
+
+kernel = RuntimeKernel(
+    config,
+    mode_reader=adapter,
+    work_source=adapter,
+    processor=adapter,
+    reconciler=adapter,
+    event_sink=events,
+)
+
+runner = ForegroundRunner(
+    config,
+    kernel=kernel,
+    lock_backend=FileLockBackend(Path(".tickerd/daemon.lock"), Path(".tickerd/owner.json")),
+    health_sink=JsonFileHealthSink(Path(".tickerd/health.json")),
+    event_sink=events,
+)
+
+raise SystemExit(runner.run().exit_code)
+```
+
+See `examples/minimal_worker/` for a complete tiny adapter.
+
+## Service Model
+
+Each service runs its own process:
+
+- Kinflow runs one Kinflow-specific `tickerd` process.
+- Foreman runs one Foreman-specific `tickerd` process.
+- Future services do the same.
+
+`tickerd` is not a global multi-lane scheduler.
+
+## Tests
+
+```bash
+python -m pytest
+```
+
+The reusable adapter smoke entry point is `tickerd.conformance.assert_basic_adapter_conformance`.

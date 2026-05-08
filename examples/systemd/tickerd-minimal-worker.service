@@ -1,0 +1,14 @@
+[Unit]
+Description=Tickerd minimal worker example
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tickerd
+EnvironmentFile=-/etc/tickerd/minimal-worker.env
+ExecStart=/usr/bin/env python -m examples.minimal_worker.run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
