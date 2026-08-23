@@ -9,6 +9,7 @@ from .protocols import EventSink, ModeReader, Reconciler, WorkItemProcessor, Wor
 from .time import datetime_to_ms, reconcile_due
 from .types import (
     CycleEnvelope,
+    EventSummaryMode,
     HealthSnapshot,
     HealthState,
     ProcessStatus,
@@ -98,6 +99,7 @@ class RuntimeKernel:
         items_processed = 0
         items_blocked = 0
         items_failed = 0
+        health_transition: tuple[HealthState, HealthState] | None = None
 
         side_effects_allowed = runtime_mode == RuntimeMode.ACTIVE
         for item in items:
@@ -141,12 +143,27 @@ class RuntimeKernel:
             self.last_successful_cycle_id = cycle_id
             self.last_failure_reason = None
             if not self.first_successful_cycle:
+                health_transition = (self.health_state, HealthState.UP)
                 self.health_state = HealthState.UP
                 self.first_successful_cycle = True
         else:
             self.last_failure_reason = "cycle_failed"
             if self.health_state == HealthState.UP:
+                health_transition = (self.health_state, HealthState.DEGRADED)
                 self.health_state = HealthState.DEGRADED
+
+        if health_transition is not None and health_transition[0] != health_transition[1]:
+            self.event_sink.emit(
+                {
+                    "event": "health_transition",
+                    "trace_id": self.trace_id,
+                    "cycle_id": cycle_id,
+                    "causation_id": causation_id,
+                    "from_state": health_transition[0].value,
+                    "to_state": health_transition[1].value,
+                    "is_ready": self.is_ready,
+                }
+            )
 
         summary = {
             "event": "cycle_summary",
@@ -165,7 +182,8 @@ class RuntimeKernel:
             "reconcile_boundary_ms": reconcile_boundary if reconcile_ran else None,
             "cycle_success": cycle_success,
         }
-        self.event_sink.emit(summary)
+        if self._should_emit_cycle_summary(summary):
+            self.event_sink.emit(summary)
         return summary
 
     def health_snapshot(self, now: datetime) -> HealthSnapshot:
@@ -192,3 +210,15 @@ class RuntimeKernel:
             "causation_id": envelope.causation_id,
             "reason": reason,
         }
+
+    def _should_emit_cycle_summary(self, summary: dict[str, Any]) -> bool:
+        if EventSummaryMode(self.config.event_summary_mode) == EventSummaryMode.VERBOSE:
+            return True
+        return not (
+            summary["cycle_success"] is True
+            and summary["reconcile_ran"] is False
+            and summary["items_scanned"] == 0
+            and summary["items_processed"] == 0
+            and summary["items_blocked"] == 0
+            and summary["items_failed"] == 0
+        )

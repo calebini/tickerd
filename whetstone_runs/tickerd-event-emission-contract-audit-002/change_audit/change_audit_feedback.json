@@ -1,0 +1,33 @@
+{
+  "draft_hash": "56a34a4984ff7b8d4efc639acd7f7e14b7269ccd266f3f826edd107549e690b8",
+  "feedback": [
+    {
+      "affected_sections": [
+        "Spec 1: Runtime Contract / Event Emission"
+      ],
+      "authority_impact": "minor",
+      "baseline_severity": "major",
+      "claim": "The patched never-suppress clause still uses internally inconsistent wording for event-write failures by saying they are retained only when they are \u201csurfaced through event sinks,\u201d even though event-write failures are failures of those sinks and may not be durably surfaced through the failed sink itself.",
+      "determinism_impact": "minor",
+      "evidence": "The audit note says retained failure evidence must include \u201cconfiguration, preflight, ownership, and event-write failures.\u201d The runtime contract now says the kernel must never suppress \u201cconfiguration, preflight, ownership, and event-write failures surfaced through event sinks.\u201d This makes the event-write failure case depend on the same mechanism that may have failed, leaving the retained-evidence requirement ambiguous.",
+      "feedback_id": "fb_001",
+      "in_scope": true,
+      "invariant_violated": "failure_handling",
+      "issue_fingerprint": "87515ee8b2239a9b9d5641f759b9beab8a7b8348fdc7c63b180da11897494f58",
+      "issue_id": "iss_87515ee8b2239a9b",
+      "issue_type": "terminology_consistency",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Replace the clause with wording that separates failure event categories from the transport, for example: \u201cconfiguration, preflight, ownership, and event-sink write failure records.\u201d If event-sink write failures have a different reporting path than durable event sinks, name that path explicitly without changing execution behavior.",
+      "rubric_impact": null,
+      "severity_rationale": "This directly affects the recheck issue: whether the runtime contract consistently governs meaningful-event filtering and retained failure evidence. The ambiguity can lead implementers to omit or filter event-write failure evidence, so it remains major."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-5",
+    "name": "Codex Consistency Reviewer",
+    "version": "1.0.0"
+  },
+  "round_number": 1
+}

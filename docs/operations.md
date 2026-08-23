@@ -19,6 +19,25 @@ The runner wires:
 
 Use `JsonLineEventSink` for stdout JSONL or `JsonlFileEventSink` for a file. Event records include stable cycle identity where applicable.
 
+`TickerdConfig.event_summary_mode` controls `cycle_summary` volume:
+
+- `meaningful` is the production default and suppresses only successful, idle, non-reconcile summaries.
+- `verbose` emits every cycle summary for test/debug runs.
+
+For file-backed events, configure an upper bound:
+
+```python
+from tickerd.events import JsonlFileEventSink
+
+events = JsonlFileEventSink(
+    "/var/lib/example/worker/events.jsonl",
+    max_bytes=config.event_log_max_bytes,
+    backup_count=config.event_log_backup_count,
+)
+```
+
+The default config values retain the active file plus five backups of 10 MiB each. Services may choose stricter limits, but production must not leave durable JSONL unbounded.
+
 ## Health
 
 Use `JsonFileHealthSink` when operations need a simple file health surface.
@@ -32,6 +51,8 @@ Health readiness means the daemon passed startup validation and can run. It does
 ## Systemd
 
 See `examples/systemd/tickerd-minimal-worker.service`.
+
+See `examples/systemd/tickerd-events.logrotate` for a deployable rotation template when a service keeps JSONL event files under `/var/lib`.
 
 Each Cortext service should install its own service unit and environment file. Do not run multiple service adapters inside one shared `tickerd` process.
 

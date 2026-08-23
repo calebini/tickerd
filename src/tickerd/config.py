@@ -4,7 +4,7 @@ import os
 from dataclasses import dataclass
 from typing import Mapping
 
-from .types import HealthFailMode, ReconnectStrategy
+from .types import EventSummaryMode, HealthFailMode, ReconnectStrategy
 
 
 class ConfigError(ValueError):
@@ -29,6 +29,9 @@ class TickerdConfig:
     reconnect_max_attempts: int = 3
     reconnect_max_backoff_ms: int | None = None
     max_consecutive_fatal_cycles: int = 3
+    event_summary_mode: EventSummaryMode = EventSummaryMode.MEANINGFUL
+    event_log_max_bytes: int = 10 * 1024 * 1024
+    event_log_backup_count: int = 5
 
     def __post_init__(self) -> None:
         positive_fields = {
@@ -45,10 +48,17 @@ class TickerdConfig:
             "reconnect_backoff_ms": self.reconnect_backoff_ms,
             "reconnect_max_attempts": self.reconnect_max_attempts,
             "max_consecutive_fatal_cycles": self.max_consecutive_fatal_cycles,
+            "event_log_max_bytes": self.event_log_max_bytes,
         }
         for name, value in positive_fields.items():
             if not isinstance(value, int) or value <= 0:
                 raise ConfigError(f"{name} must be a positive integer")
+        if not isinstance(self.event_log_backup_count, int) or self.event_log_backup_count < 1:
+            raise ConfigError("event_log_backup_count must be >= 1")
+        try:
+            EventSummaryMode(self.event_summary_mode)
+        except ValueError as exc:
+            raise ConfigError("event_summary_mode must be meaningful|verbose") from exc
         if self.reconnect_strategy == ReconnectStrategy.EXPONENTIAL_CAPPED:
             if self.reconnect_max_backoff_ms is None or self.reconnect_max_backoff_ms <= 0:
                 raise ConfigError("reconnect_max_backoff_ms must be positive for exponential_capped")
@@ -80,37 +90,28 @@ def load_config_from_env(
 
     health_fail_mode = HealthFailMode(get("HEALTH_FAIL_MODE") or defaults.health_fail_mode.value)
     reconnect_strategy = ReconnectStrategy(get("RECONNECT_STRATEGY") or defaults.reconnect_strategy.value)
+    event_summary_mode = EventSummaryMode(get("EVENT_SUMMARY_MODE") or defaults.event_summary_mode.value)
 
     return TickerdConfig(
-        tick_interval_ms=int_value("TICK_INTERVAL_MS", defaults.tick_interval_ms) or defaults.tick_interval_ms,
-        reconcile_interval_ms=int_value("RECONCILE_INTERVAL_MS", defaults.reconcile_interval_ms)
-        or defaults.reconcile_interval_ms,
-        max_work_items_per_tick=int_value("MAX_WORK_ITEMS_PER_TICK", defaults.max_work_items_per_tick)
-        or defaults.max_work_items_per_tick,
+        tick_interval_ms=int_value("TICK_INTERVAL_MS", defaults.tick_interval_ms),
+        reconcile_interval_ms=int_value("RECONCILE_INTERVAL_MS", defaults.reconcile_interval_ms),
+        max_work_items_per_tick=int_value("MAX_WORK_ITEMS_PER_TICK", defaults.max_work_items_per_tick),
         max_reconcile_batches_per_tick=int_value(
             "MAX_RECONCILE_BATCHES_PER_TICK", defaults.max_reconcile_batches_per_tick
-        )
-        or defaults.max_reconcile_batches_per_tick,
-        max_health_age_ms=int_value("MAX_HEALTH_AGE_MS", defaults.max_health_age_ms) or defaults.max_health_age_ms,
+        ),
+        max_health_age_ms=int_value("MAX_HEALTH_AGE_MS", defaults.max_health_age_ms),
         health_fail_mode=health_fail_mode,
-        health_emit_interval_ms=int_value("HEALTH_EMIT_INTERVAL_MS", defaults.health_emit_interval_ms)
-        or defaults.health_emit_interval_ms,
-        shutdown_grace_ms=int_value("SHUTDOWN_GRACE_MS", defaults.shutdown_grace_ms) or defaults.shutdown_grace_ms,
-        lock_timeout_ms=int_value("LOCK_TIMEOUT_MS", defaults.lock_timeout_ms) or defaults.lock_timeout_ms,
-        owner_stale_after_ms=int_value("OWNER_STALE_AFTER_MS", defaults.owner_stale_after_ms)
-        or defaults.owner_stale_after_ms,
-        owner_heartbeat_interval_ms=int_value(
-            "OWNER_HEARTBEAT_INTERVAL_MS", defaults.owner_heartbeat_interval_ms
-        )
-        or defaults.owner_heartbeat_interval_ms,
+        health_emit_interval_ms=int_value("HEALTH_EMIT_INTERVAL_MS", defaults.health_emit_interval_ms),
+        shutdown_grace_ms=int_value("SHUTDOWN_GRACE_MS", defaults.shutdown_grace_ms),
+        lock_timeout_ms=int_value("LOCK_TIMEOUT_MS", defaults.lock_timeout_ms),
+        owner_stale_after_ms=int_value("OWNER_STALE_AFTER_MS", defaults.owner_stale_after_ms),
+        owner_heartbeat_interval_ms=int_value("OWNER_HEARTBEAT_INTERVAL_MS", defaults.owner_heartbeat_interval_ms),
         reconnect_strategy=reconnect_strategy,
-        reconnect_backoff_ms=int_value("RECONNECT_BACKOFF_MS", defaults.reconnect_backoff_ms)
-        or defaults.reconnect_backoff_ms,
-        reconnect_max_attempts=int_value("RECONNECT_MAX_ATTEMPTS", defaults.reconnect_max_attempts)
-        or defaults.reconnect_max_attempts,
+        reconnect_backoff_ms=int_value("RECONNECT_BACKOFF_MS", defaults.reconnect_backoff_ms),
+        reconnect_max_attempts=int_value("RECONNECT_MAX_ATTEMPTS", defaults.reconnect_max_attempts),
         reconnect_max_backoff_ms=int_value("RECONNECT_MAX_BACKOFF_MS", defaults.reconnect_max_backoff_ms),
-        max_consecutive_fatal_cycles=int_value(
-            "MAX_CONSECUTIVE_FATAL_CYCLES", defaults.max_consecutive_fatal_cycles
-        )
-        or defaults.max_consecutive_fatal_cycles,
+        max_consecutive_fatal_cycles=int_value("MAX_CONSECUTIVE_FATAL_CYCLES", defaults.max_consecutive_fatal_cycles),
+        event_summary_mode=event_summary_mode,
+        event_log_max_bytes=int_value("EVENT_LOG_MAX_BYTES", defaults.event_log_max_bytes),
+        event_log_backup_count=int_value("EVENT_LOG_BACKUP_COUNT", defaults.event_log_backup_count),
     )

@@ -1,0 +1,22 @@
+{
+  "audit_brief_hash": "56a34a4984ff7b8d4efc639acd7f7e14b7269ccd266f3f826edd107549e690b8",
+  "audit_manifest_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/tickerd-event-emission-contract-audit-002/change_audit/audit_manifest.json",
+  "boundary_preserved": false,
+  "failure_reason": null,
+  "feedback_counts": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 0,
+    "nit": 0
+  },
+  "generated_at": "2026-08-23T15:35:08.148060+00:00",
+  "in_scope_feedback_ids": [
+    "fb_001"
+  ],
+  "out_of_scope_feedback_ids": [],
+  "profile": "consistency",
+  "recommended_next_action": "manual_patch",
+  "schema_version": "change-audit-report-v1",
+  "source_feedback_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/tickerd-event-emission-contract-audit-002/change_audit/change_audit_feedback.json",
+  "verdict": "needs_revision"
+}

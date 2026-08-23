@@ -1,0 +1,18 @@
+{
+  "audit_notes_hash": "0426f210fab88fe5bb440f0f10213fc96a3c3f83506d1d731c6ba208927515fb",
+  "audit_notes_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/tickerd-event-emission-contract-audit-003/audit-notes.md",
+  "client": {
+    "model": "gpt-5.5",
+    "name": "codex",
+    "version": "unknown"
+  },
+  "generated_at": "2026-08-23T15:35:46.032722+00:00",
+  "profile": "consistency",
+  "schema_version": "change-audit-manifest-v1",
+  "specs": [
+    {
+      "hash": "1733029d16f6ca206dab436c4b6c40d4778cceb36c0866649663e21bca8caade",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/runtime-contract.md"
+    }
+  ]
+}

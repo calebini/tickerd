@@ -29,6 +29,11 @@ class ReconnectStrategy(StrEnum):
     EXPONENTIAL_CAPPED = "exponential_capped"
 
 
+class EventSummaryMode(StrEnum):
+    MEANINGFUL = "meaningful"
+    VERBOSE = "verbose"
+
+
 class ProcessStatus(StrEnum):
     PROCESSED = "processed"
     BLOCKED = "blocked"

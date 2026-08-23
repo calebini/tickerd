@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from tickerd.backoff import ReconnectExhausted, ReconnectState, compute_reconnect_delay_ms
 from tickerd.config import TickerdConfig
 from tickerd.conformance import AdapterComponents, assert_basic_adapter_conformance
-from tickerd.events import ListEventSink
+from tickerd.events import JsonlFileEventSink, ListEventSink
 from tickerd.health import compute_health_freshness
 from tickerd.kernel import RuntimeKernel
 from tickerd.locks import InMemoryLockBackend, OwnershipError
@@ -15,6 +18,7 @@ from tickerd.sinks import MemoryHealthSink
 from tickerd.time import next_scheduled_tick_after_cycle_end, next_tick_boundary_ms, reconcile_due
 from tickerd.types import (
     CycleEnvelope,
+    EventSummaryMode,
     HealthFailMode,
     HealthSnapshot,
     HealthState,
@@ -48,11 +52,14 @@ class MemoryAdapter:
         self.reconcile_count = 0
         self.fail_processing = False
         self.raise_processing = False
+        self.list_calls = 0
+        self.process_calls = 0
 
     def read_mode(self) -> RuntimeMode:
         return self.mode
 
     def list_work_items(self, envelope: CycleEnvelope, limit: int) -> list[WorkItem]:
+        self.list_calls += 1
         return self.items[:limit]
 
     def process_work_item(
@@ -62,6 +69,7 @@ class MemoryAdapter:
         *,
         side_effects_allowed: bool,
     ) -> ProcessResult:
+        self.process_calls += 1
         if self.raise_processing:
             raise RuntimeError("boom")
         self.side_effect_flags.append(side_effects_allowed)
@@ -92,6 +100,11 @@ class SlowAdapter(MemoryAdapter):
         return super().process_work_item(item, envelope, side_effects_allowed=side_effects_allowed)
 
 
+class FailingEventSink:
+    def emit(self, record: dict[str, object]) -> None:
+        raise OSError(f"event sink failed while writing {record.get('event')}")
+
+
 def make_kernel(adapter: MemoryAdapter, events: ListEventSink | None = None, **overrides: object) -> RuntimeKernel:
     config = TickerdConfig(**overrides)
     return RuntimeKernel(
@@ -103,6 +116,12 @@ def make_kernel(adapter: MemoryAdapter, events: ListEventSink | None = None, **o
         event_sink=events or ListEventSink(),
         trace_id="trace-test",
     )
+
+
+def read_jsonl(path: Path) -> list[dict[str, object]]:
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def test_cadence_and_no_burst_overrun_helpers() -> None:
@@ -151,6 +170,160 @@ def test_reconcile_cadence_collapses_missed_boundaries() -> None:
     due, boundary = reconcile_due(17999, 5000, 5000)
     assert due is True
     assert boundary == 15000
+
+
+def test_filtered_mode_suppresses_repeated_idle_cycle_summaries_in_jsonl() -> None:
+    adapter = MemoryAdapter()
+    with tempfile.TemporaryDirectory() as td:
+        event_path = Path(td) / "events.jsonl"
+        sink = JsonlFileEventSink(event_path, max_bytes=1024 * 1024, backup_count=2)
+        kernel = RuntimeKernel(
+            TickerdConfig(reconcile_interval_ms=60000),
+            mode_reader=adapter,
+            work_source=adapter,
+            processor=adapter,
+            reconciler=adapter,
+            event_sink=sink,
+            trace_id="filtered",
+        )
+        start = datetime(2026, 1, 1, tzinfo=UTC)
+        kernel.startup(start)
+        kernel.run_cycle(start + timedelta(seconds=1), start + timedelta(seconds=1))
+        baseline = read_jsonl(event_path)
+
+        for second in (2, 3, 4):
+            kernel.run_cycle(start + timedelta(seconds=second), start + timedelta(seconds=second))
+
+        assert read_jsonl(event_path) == baseline
+        assert all(record["event"] != "cycle_summary" or record["reconcile_ran"] for record in baseline)
+
+
+def test_verbose_mode_still_emits_per_cycle_summaries() -> None:
+    adapter = MemoryAdapter()
+    events = ListEventSink()
+    kernel = make_kernel(
+        adapter,
+        events,
+        event_summary_mode=EventSummaryMode.VERBOSE,
+        reconcile_interval_ms=60000,
+    )
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    kernel.startup(start)
+
+    for second in (1, 2, 3):
+        kernel.run_cycle(start + timedelta(seconds=second), start + timedelta(seconds=second))
+
+    summaries = [record for record in events.records if record.get("event") == "cycle_summary"]
+    assert len(summaries) == 3
+    assert summaries[-1]["items_scanned"] == 0
+    assert summaries[-1]["reconcile_ran"] is False
+
+
+def test_reconcile_cycle_retains_evidence_without_work() -> None:
+    adapter = MemoryAdapter()
+    events = ListEventSink()
+    kernel = make_kernel(adapter, events, reconcile_interval_ms=5000)
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+
+    summary = kernel.run_cycle(start + timedelta(seconds=17), start + timedelta(seconds=17))
+
+    assert summary["reconcile_ran"] is True
+    assert any(record.get("event") == "cycle_summary" and record.get("reconcile_ran") for record in events.records)
+
+
+def test_work_and_failure_events_are_retained_in_filtered_mode() -> None:
+    successful = MemoryAdapter(items=[WorkItem("item-ok")])
+    success_events = ListEventSink()
+    success_summary = make_kernel(successful, success_events).run_cycle(
+        datetime(2026, 1, 1, tzinfo=UTC),
+        datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    assert success_summary["items_processed"] == 1
+    assert any(record.get("event") == "cycle_summary" and record.get("items_processed") == 1 for record in success_events.records)
+
+    failing = MemoryAdapter(items=[WorkItem("item-fail")])
+    failing.fail_processing = True
+    failure_events = ListEventSink()
+    failure_summary = make_kernel(failing, failure_events).run_cycle(
+        datetime(2026, 1, 1, tzinfo=UTC),
+        datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    assert failure_summary["items_failed"] == 1
+    assert any(record.get("event") == "work_item_failed" for record in failure_events.records)
+    assert any(record.get("event") == "cycle_summary" and record.get("cycle_success") is False for record in failure_events.records)
+
+
+def test_startup_shutdown_and_health_transitions_are_retained() -> None:
+    adapter = MemoryAdapter()
+    events = ListEventSink()
+    kernel = make_kernel(adapter, events, reconcile_interval_ms=60000)
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+
+    kernel.startup(start)
+    kernel.run_cycle(start + timedelta(seconds=1), start + timedelta(seconds=1))
+    kernel.shutdown(start + timedelta(seconds=2), "test_shutdown")
+
+    event_names = [record["event"] for record in events.records]
+    assert event_names.count("startup") == 2
+    assert "health_transition" in event_names
+    assert event_names[-1] == "shutdown"
+
+
+def test_filtering_does_not_change_worker_calls_summary_or_health() -> None:
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    filtered_adapter = MemoryAdapter(items=[WorkItem("item-1")])
+    verbose_adapter = MemoryAdapter(items=[WorkItem("item-1")])
+    filtered_kernel = make_kernel(filtered_adapter, ListEventSink())
+    verbose_kernel = make_kernel(
+        verbose_adapter,
+        ListEventSink(),
+        event_summary_mode=EventSummaryMode.VERBOSE,
+    )
+
+    filtered_summary = filtered_kernel.run_cycle(start, start)
+    verbose_summary = verbose_kernel.run_cycle(start, start)
+
+    assert filtered_summary == verbose_summary
+    assert filtered_adapter.list_calls == verbose_adapter.list_calls == 1
+    assert filtered_adapter.process_calls == verbose_adapter.process_calls == 1
+    assert filtered_adapter.side_effect_flags == verbose_adapter.side_effect_flags == [True]
+    assert filtered_kernel.health_snapshot(start).state == verbose_kernel.health_snapshot(start).state
+
+
+def test_event_store_rotation_has_explicit_bounded_policy() -> None:
+    config = TickerdConfig()
+    assert config.event_log_max_bytes > 0
+    assert config.event_log_backup_count >= 1
+
+    with tempfile.TemporaryDirectory() as td:
+        path = Path(td) / "events.jsonl"
+        sink = JsonlFileEventSink(path, max_bytes=120, backup_count=2)
+        for index in range(12):
+            sink.emit({"event": "test", "index": index, "payload": "x" * 30})
+
+        retained_files = sorted(path.parent.glob("events.jsonl*"))
+        assert {file.name for file in retained_files} <= {"events.jsonl", "events.jsonl.1", "events.jsonl.2"}
+        assert len(retained_files) <= 3
+
+
+def test_event_sink_write_failures_propagate_under_filtering() -> None:
+    adapter = MemoryAdapter(items=[WorkItem("item-1")])
+    kernel = RuntimeKernel(
+        TickerdConfig(),
+        mode_reader=adapter,
+        work_source=adapter,
+        processor=adapter,
+        reconciler=adapter,
+        event_sink=FailingEventSink(),
+        trace_id="sink-failure",
+    )
+
+    try:
+        kernel.run_cycle(datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 1, 1, tzinfo=UTC))
+    except OSError as exc:
+        assert "event sink failed" in str(exc)
+    else:
+        raise AssertionError("expected event sink write failure to propagate")
 
 
 def test_health_freshness_strict_and_non_strict() -> None:
@@ -306,6 +479,30 @@ class TickerdRuntimeTests(unittest.TestCase):
 
     def test_reconcile_cadence_collapses_missed_boundaries(self) -> None:
         test_reconcile_cadence_collapses_missed_boundaries()
+
+    def test_filtered_mode_suppresses_repeated_idle_cycle_summaries_in_jsonl(self) -> None:
+        test_filtered_mode_suppresses_repeated_idle_cycle_summaries_in_jsonl()
+
+    def test_verbose_mode_still_emits_per_cycle_summaries(self) -> None:
+        test_verbose_mode_still_emits_per_cycle_summaries()
+
+    def test_reconcile_cycle_retains_evidence_without_work(self) -> None:
+        test_reconcile_cycle_retains_evidence_without_work()
+
+    def test_work_and_failure_events_are_retained_in_filtered_mode(self) -> None:
+        test_work_and_failure_events_are_retained_in_filtered_mode()
+
+    def test_startup_shutdown_and_health_transitions_are_retained(self) -> None:
+        test_startup_shutdown_and_health_transitions_are_retained()
+
+    def test_filtering_does_not_change_worker_calls_summary_or_health(self) -> None:
+        test_filtering_does_not_change_worker_calls_summary_or_health()
+
+    def test_event_store_rotation_has_explicit_bounded_policy(self) -> None:
+        test_event_store_rotation_has_explicit_bounded_policy()
+
+    def test_event_sink_write_failures_propagate_under_filtering(self) -> None:
+        test_event_sink_write_failures_propagate_under_filtering()
 
     def test_health_freshness_strict_and_non_strict(self) -> None:
         test_health_freshness_strict_and_non_strict()

@@ -19,6 +19,7 @@ The package owns the boring runtime parts that should be shared by Kinflow, Fore
 - `active`, `suspended`, and `observe_only` modes
 - adapter-controlled side-effect blocking
 - conformance helpers for adapters
+- meaningful event emission that suppresses idle no-op summaries by default
 
 The core intentionally does not contain Kinflow concepts, names, environment variables, dispatch behavior, persistence details, or provider bindings. Kinflow is expected to consume `tickerd` as an adapter.
 
@@ -86,3 +87,9 @@ python -m pytest
 ```
 
 The reusable adapter smoke entry point is `tickerd.conformance.assert_basic_adapter_conformance`.
+
+## Event Volume
+
+`event_summary_mode="meaningful"` is the default. It suppresses successful idle non-reconcile `cycle_summary` records while retaining startup, shutdown, reconciliation, work, failure, and health-transition evidence.
+
+Use `event_summary_mode="verbose"` for short-lived test/debug runs that need every tick summary.

@@ -81,6 +81,30 @@ Freshness evaluation is strict or non-strict:
 - strict stale snapshots become `DOWN`
 - non-strict stale snapshots become `DEGRADED`
 
+## Event Emission
+
+The durable event stream is for operator evidence, not a heartbeat counter.
+
+The default `event_summary_mode` is `meaningful`. In this mode, the kernel suppresses only `cycle_summary` records for successful, non-reconcile cycles that scan no work and produce no processed, blocked, or failed item counts.
+
+`event_summary_mode=verbose` preserves per-cycle `cycle_summary` emission for tests, debugging, and short-lived diagnostics.
+
+The kernel must never suppress:
+
+- startup events
+- shutdown events
+- health/readiness transitions
+- reconcile cycle summaries
+- summaries with scanned, processed, blocked, or failed work
+- worker or adapter failure events
+- fatal runner events
+- configuration, preflight, and ownership failure records
+- event-sink write failures, which must propagate through the sink failure path and must not be converted into suppressed or no-op events
+
+Event filtering must not change cycle execution, scheduling cadence, reconciliation decisions, work processing, retry behavior, health/readiness calculations, or failure propagation.
+
+Durable file event sinks must be configured with a bounded retention policy. Semantic filtering and operational rotation are complementary controls.
+
 ## Fatal Threshold
 
 The foreground runner counts consecutive fatal cycles. When the count reaches `max_consecutive_fatal_cycles`, it emits `fatal_threshold_exceeded`, shuts the kernel down, releases ownership, and exits non-zero.

@@ -1,0 +1,9 @@
+/var/lib/*/worker/events.jsonl {
+    size 10M
+    rotate 5
+    missingok
+    notifempty
+    copytruncate
+    compress
+    delaycompress
+}

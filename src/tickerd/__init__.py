@@ -6,6 +6,7 @@ from .runner import ForegroundRunner
 from .time import next_scheduled_tick_after_cycle_end, next_tick_boundary_ms, reconcile_due
 from .types import (
     CycleEnvelope,
+    EventSummaryMode,
     HealthSnapshot,
     HealthState,
     ProcessResult,
@@ -15,6 +16,7 @@ from .types import (
 
 __all__ = [
     "CycleEnvelope",
+    "EventSummaryMode",
     "ForegroundRunner",
     "HealthSnapshot",
     "HealthState",
