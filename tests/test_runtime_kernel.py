@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import json
 import tempfile
 import unittest
@@ -7,9 +8,10 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from tickerd.backoff import ReconnectExhausted, ReconnectState, compute_reconnect_delay_ms
+from tickerd.capabilities import RUNTIME_CAPABILITY_DESCRIPTOR, RUNTIME_CAPABILITY_ID, require_runtime_capability
 from tickerd.config import TickerdConfig
 from tickerd.conformance import AdapterComponents, assert_basic_adapter_conformance
-from tickerd.events import JsonlFileEventSink, ListEventSink
+from tickerd.events import EventRecordTooLarge, EventSinkConfigError, JsonlFileEventSink, ListEventSink
 from tickerd.health import compute_health_freshness
 from tickerd.kernel import RuntimeKernel
 from tickerd.locks import InMemoryLockBackend, OwnershipError
@@ -27,6 +29,9 @@ from tickerd.types import (
     ReconcileResult,
     ReconnectStrategy,
     RuntimeMode,
+    SafetyAction,
+    SafetyContext,
+    SafetyDecision,
     WorkItem,
 )
 
@@ -105,6 +110,49 @@ class FailingEventSink:
         raise OSError(f"event sink failed while writing {record.get('event')}")
 
 
+class SafetyGateStub:
+    def __init__(self, decision: SafetyDecision) -> None:
+        self.decision = decision
+        self.contexts: list[SafetyContext] = []
+
+    def evaluate(self, context: SafetyContext) -> SafetyDecision:
+        self.contexts.append(context)
+        return self.decision
+
+
+class RaisingSafetyGate:
+    def __init__(self) -> None:
+        self.contexts: list[SafetyContext] = []
+
+    def evaluate(self, context: SafetyContext) -> SafetyDecision:
+        self.contexts.append(context)
+        raise RuntimeError("unsafe measurement failed")
+
+
+class FailSafetyStopEventSink(ListEventSink):
+    def __init__(self) -> None:
+        super().__init__()
+        self.safety_stop_failures = 0
+
+    def emit(self, record: dict[str, object]) -> None:
+        if record.get("event") == "safety_stop":
+            self.safety_stop_failures += 1
+            raise OSError("event sink unavailable")
+        super().emit(record)
+
+
+class FailAfterFirstHealthSink(MemoryHealthSink):
+    def __init__(self) -> None:
+        super().__init__()
+        self.failures = 0
+
+    def write(self, snapshot: HealthSnapshot) -> None:
+        if self.snapshots:
+            self.failures += 1
+            raise OSError("health sink unavailable")
+        super().write(snapshot)
+
+
 def make_kernel(adapter: MemoryAdapter, events: ListEventSink | None = None, **overrides: object) -> RuntimeKernel:
     config = TickerdConfig(**overrides)
     return RuntimeKernel(
@@ -129,6 +177,47 @@ def test_cadence_and_no_burst_overrun_helpers() -> None:
     assert next_tick_boundary_ms(3000, 1000) == 4000
     assert next_scheduled_tick_after_cycle_end(3500, 1000) == 4000
     assert next_scheduled_tick_after_cycle_end(9100, 1000) == 10000
+
+
+def test_capability_descriptor_public_api_exact_identity_and_ordering() -> None:
+    assert RUNTIME_CAPABILITY_ID == "tickerd.runtime-capabilities.v1"
+    assert RUNTIME_CAPABILITY_DESCRIPTOR["capability_id"] == RUNTIME_CAPABILITY_ID
+    assert require_runtime_capability(RUNTIME_CAPABILITY_ID)["capability_id"] == RUNTIME_CAPABILITY_ID
+    claim_ids = [claim["id"] for claim in RUNTIME_CAPABILITY_DESCRIPTOR["claims"]]
+    assert claim_ids == sorted(claim_ids)
+
+    try:
+        require_runtime_capability("tickerd.runtime-capabilities.v2")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected exact capability mismatch to fail")
+
+
+def test_capability_descriptor_claims_match_contract_tokens() -> None:
+    operations = tuple(RUNTIME_CAPABILITY_DESCRIPTOR["safety_gate"]["governed_adapter_operation_vocabulary"]["operations"])
+    assert operations == (
+        "list_work_items",
+        "reconcile",
+        "process_work_item",
+        "processor_invocation",
+        "external_side_effect_permission",
+    )
+    assert tuple(RUNTIME_CAPABILITY_DESCRIPTOR["safety_gate"]["precedes"]) == operations
+    assert tuple(RUNTIME_CAPABILITY_DESCRIPTOR["safety_gate"]["outcomes"]) == (
+        "allow",
+        "suspend",
+        "terminate_nonzero",
+    )
+    assert RUNTIME_CAPABILITY_DESCRIPTOR["safety_gate"]["exception_behavior"] == "terminate_nonzero"
+
+
+def test_root_capability_contract_matches_packaged_descriptor() -> None:
+    root_descriptor = json.loads(Path("contracts/tickerd.runtime-capabilities.v1.json").read_text(encoding="utf-8"))
+    packaged_descriptor = json.loads(
+        Path("src/tickerd/contracts/tickerd.runtime-capabilities.v1.json").read_text(encoding="utf-8")
+    )
+    assert root_descriptor == packaged_descriptor
 
 
 def test_runner_no_burst_after_cycle_overrun() -> None:
@@ -297,13 +386,34 @@ def test_event_store_rotation_has_explicit_bounded_policy() -> None:
 
     with tempfile.TemporaryDirectory() as td:
         path = Path(td) / "events.jsonl"
-        sink = JsonlFileEventSink(path, max_bytes=120, backup_count=2)
+        sink = JsonlFileEventSink.bounded(path, max_bytes=120, backup_count=2)
         for index in range(12):
             sink.emit({"event": "test", "index": index, "payload": "x" * 30})
 
         retained_files = sorted(path.parent.glob("events.jsonl*"))
         assert {file.name for file in retained_files} <= {"events.jsonl", "events.jsonl.1", "events.jsonl.2"}
         assert len(retained_files) <= 3
+
+
+def test_bounded_event_sink_rejects_invalid_or_oversized_records() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        path = Path(td) / "events.jsonl"
+        for kwargs in ({"max_bytes": 0, "backup_count": 1}, {"max_bytes": 100, "backup_count": 0}):
+            try:
+                JsonlFileEventSink.bounded(path, **kwargs)
+            except EventSinkConfigError:
+                pass
+            else:
+                raise AssertionError("expected invalid bounded sink config to fail")
+
+        sink = JsonlFileEventSink.bounded(path, max_bytes=40, backup_count=1)
+        try:
+            sink.emit({"event": "oversized", "payload": "x" * 100})
+        except EventRecordTooLarge:
+            pass
+        else:
+            raise AssertionError("expected oversized event to fail closed")
+        assert not path.exists()
 
 
 def test_event_sink_write_failures_propagate_under_filtering() -> None:
@@ -324,6 +434,136 @@ def test_event_sink_write_failures_propagate_under_filtering() -> None:
         assert "event sink failed" in str(exc)
     else:
         raise AssertionError("expected event sink write failure to propagate")
+
+
+def test_safety_gate_allow_preserves_normal_execution() -> None:
+    adapter = MemoryAdapter(items=[WorkItem("item-1")])
+    gate = SafetyGateStub(SafetyDecision.allow())
+    events = ListEventSink()
+    runner = ForegroundRunner(
+        TickerdConfig(tick_interval_ms=1000),
+        kernel=make_kernel(adapter, events),
+        lock_backend=InMemoryLockBackend(),
+        health_sink=MemoryHealthSink(),
+        event_sink=events,
+        clock=FakeClock(datetime(2026, 1, 1, tzinfo=UTC)),
+        install_signal_handlers=False,
+        safety_gate=gate,
+    )
+
+    result = runner.run(max_cycles=1)
+    assert result.exit_code == 0
+    assert len(gate.contexts) == 1
+    assert adapter.list_calls == 1
+    assert adapter.process_calls == 1
+    assert adapter.side_effect_flags == [True]
+
+
+def test_safety_gate_suspend_stops_before_work_discovery_and_reconciliation() -> None:
+    adapter = MemoryAdapter(items=[WorkItem("item-1")])
+    gate = SafetyGateStub(SafetyDecision.suspend("critical_pressure", {"bytes_free": 10}))
+    events = ListEventSink()
+    health = MemoryHealthSink()
+    runner = ForegroundRunner(
+        TickerdConfig(tick_interval_ms=1000),
+        kernel=make_kernel(adapter, events),
+        lock_backend=InMemoryLockBackend(),
+        health_sink=health,
+        event_sink=events,
+        clock=FakeClock(datetime(2026, 1, 1, tzinfo=UTC)),
+        install_signal_handlers=False,
+        safety_gate=gate,
+    )
+
+    result = runner.run(max_cycles=1)
+    assert result.exit_code == 0
+    assert result.reason == "safety_suspend:critical_pressure"
+    assert adapter.list_calls == 0
+    assert adapter.reconcile_count == 0
+    assert adapter.process_calls == 0
+    assert health.snapshots[-1].state == HealthState.DOWN
+    assert health.snapshots[-1].is_ready is False
+    assert [record.get("event") for record in events.records].count("safety_stop") == 1
+    assert not any(record.get("event") == "cycle_summary" for record in events.records)
+
+
+def test_safety_gate_terminate_nonzero_stops_before_work_and_releases_ownership() -> None:
+    adapter = MemoryAdapter(items=[WorkItem("item-1")])
+    gate = SafetyGateStub(SafetyDecision.terminate_nonzero("stop_now", {"source": "test"}))
+    events = ListEventSink()
+    health = MemoryHealthSink()
+    lock = InMemoryLockBackend()
+    runner = ForegroundRunner(
+        TickerdConfig(tick_interval_ms=1000),
+        kernel=make_kernel(adapter, events),
+        lock_backend=lock,
+        health_sink=health,
+        event_sink=events,
+        clock=FakeClock(datetime(2026, 1, 1, tzinfo=UTC)),
+        install_signal_handlers=False,
+        safety_gate=gate,
+    )
+
+    result = runner.run(max_cycles=5)
+    assert result.exit_code == 3
+    assert result.reason == "safety_terminate_nonzero:stop_now"
+    assert adapter.list_calls == 0
+    assert adapter.reconcile_count == 0
+    assert adapter.process_calls == 0
+    assert lock.current_owner() is None
+    assert events.records[-1]["event"] == "safety_stop"
+    assert events.records[-1]["safety_outcome"] == SafetyAction.TERMINATE_NONZERO.value
+
+
+def test_safety_gate_exception_fails_closed() -> None:
+    adapter = MemoryAdapter(items=[WorkItem("item-1")])
+    events = ListEventSink()
+    runner = ForegroundRunner(
+        TickerdConfig(tick_interval_ms=1000),
+        kernel=make_kernel(adapter, events),
+        lock_backend=InMemoryLockBackend(),
+        health_sink=MemoryHealthSink(),
+        event_sink=events,
+        clock=FakeClock(datetime(2026, 1, 1, tzinfo=UTC)),
+        install_signal_handlers=False,
+        safety_gate=RaisingSafetyGate(),
+    )
+
+    result = runner.run(max_cycles=1)
+    assert result.exit_code == 3
+    assert adapter.list_calls == 0
+    assert events.records[-1]["safety_outcome"] == SafetyAction.TERMINATE_NONZERO.value
+    assert events.records[-1]["reason"] == "safety_gate_exception"
+
+
+def test_safety_stop_reporting_failures_use_single_stderr_fallback_without_recursion() -> None:
+    adapter = MemoryAdapter(items=[WorkItem("item-1")])
+    gate = SafetyGateStub(SafetyDecision.terminate_nonzero("stop_now", {"payload": "x" * 1000}))
+    events = FailSafetyStopEventSink()
+    health = FailAfterFirstHealthSink()
+    stderr = io.StringIO()
+    runner = ForegroundRunner(
+        TickerdConfig(tick_interval_ms=1000, terminal_stderr_max_bytes=300, safety_reason_max_bytes=64),
+        kernel=make_kernel(adapter, events),
+        lock_backend=InMemoryLockBackend(),
+        health_sink=health,
+        event_sink=events,
+        clock=FakeClock(datetime(2026, 1, 1, tzinfo=UTC)),
+        install_signal_handlers=False,
+        safety_gate=gate,
+        stderr=stderr,
+    )
+
+    result = runner.run(max_cycles=1)
+    stderr_lines = [line for line in stderr.getvalue().splitlines() if line]
+    assert result.exit_code == 3
+    assert health.failures == 1
+    assert events.safety_stop_failures == 1
+    assert len(stderr_lines) == 1
+    fallback = json.loads(stderr_lines[0])
+    assert fallback["event"] == "safety_stop"
+    assert fallback["reporting_failures"] == ["health_sink_unavailable", "event_sink_unavailable"]
+    assert adapter.list_calls == 0
 
 
 def test_health_freshness_strict_and_non_strict() -> None:
@@ -471,6 +711,15 @@ def test_conformance_entry_point_accepts_minimal_adapter() -> None:
 
 
 class TickerdRuntimeTests(unittest.TestCase):
+    def test_capability_descriptor_public_api_exact_identity_and_ordering(self) -> None:
+        test_capability_descriptor_public_api_exact_identity_and_ordering()
+
+    def test_capability_descriptor_claims_match_contract_tokens(self) -> None:
+        test_capability_descriptor_claims_match_contract_tokens()
+
+    def test_root_capability_contract_matches_packaged_descriptor(self) -> None:
+        test_root_capability_contract_matches_packaged_descriptor()
+
     def test_cadence_and_no_burst_overrun_helpers(self) -> None:
         test_cadence_and_no_burst_overrun_helpers()
 
@@ -501,8 +750,26 @@ class TickerdRuntimeTests(unittest.TestCase):
     def test_event_store_rotation_has_explicit_bounded_policy(self) -> None:
         test_event_store_rotation_has_explicit_bounded_policy()
 
+    def test_bounded_event_sink_rejects_invalid_or_oversized_records(self) -> None:
+        test_bounded_event_sink_rejects_invalid_or_oversized_records()
+
     def test_event_sink_write_failures_propagate_under_filtering(self) -> None:
         test_event_sink_write_failures_propagate_under_filtering()
+
+    def test_safety_gate_allow_preserves_normal_execution(self) -> None:
+        test_safety_gate_allow_preserves_normal_execution()
+
+    def test_safety_gate_suspend_stops_before_work_discovery_and_reconciliation(self) -> None:
+        test_safety_gate_suspend_stops_before_work_discovery_and_reconciliation()
+
+    def test_safety_gate_terminate_nonzero_stops_before_work_and_releases_ownership(self) -> None:
+        test_safety_gate_terminate_nonzero_stops_before_work_and_releases_ownership()
+
+    def test_safety_gate_exception_fails_closed(self) -> None:
+        test_safety_gate_exception_fails_closed()
+
+    def test_safety_stop_reporting_failures_use_single_stderr_fallback_without_recursion(self) -> None:
+        test_safety_stop_reporting_failures_use_single_stderr_fallback_without_recursion()
 
     def test_health_freshness_strict_and_non_strict(self) -> None:
         test_health_freshness_strict_and_non_strict()

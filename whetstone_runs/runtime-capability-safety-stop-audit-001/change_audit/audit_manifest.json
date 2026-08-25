@@ -1,0 +1,30 @@
+{
+  "audit_notes_hash": "0c36dd83c9b539ef83feedca0d16aa000c713293a785ce5bc3cb9fea50762b4f",
+  "audit_notes_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/runtime-capability-safety-stop-audit-001/audit-notes.md",
+  "client": {
+    "model": "gpt-5.5",
+    "name": "codex",
+    "version": "unknown"
+  },
+  "generated_at": "2026-08-25T07:37:04.666734+00:00",
+  "profile": "consistency",
+  "schema_version": "change-audit-manifest-v1",
+  "specs": [
+    {
+      "hash": "886af4b53b38dd5936010916da6bbd4f049b8593ce3185f4a7f9e532c156020d",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/overview.md"
+    },
+    {
+      "hash": "584ff184d213a92a2057c65b766673d862ccdbba0e8ca41bca6b952210f6219b",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/runtime-contract.md"
+    },
+    {
+      "hash": "b56c6e8eeeb0bfaa1910f0d83394662eea26e94281618a888a7ed773bcd4a7fd",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/compatibility.md"
+    },
+    {
+      "hash": "104347dba1fee24ef8f7559bbeef49c577a6fdb7db394e0587d542e810adcdb7",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/contracts/tickerd.runtime-capabilities.v1.json"
+    }
+  ]
+}

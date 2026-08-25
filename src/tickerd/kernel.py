@@ -189,6 +189,12 @@ class RuntimeKernel:
     def health_snapshot(self, now: datetime) -> HealthSnapshot:
         return self._snapshot(now)
 
+    def mark_down(self, now: datetime, reason: str) -> HealthSnapshot:
+        self.is_ready = False
+        self.health_state = HealthState.DOWN
+        self.last_failure_reason = reason
+        return self._snapshot(now)
+
     def _snapshot(self, now: datetime) -> HealthSnapshot:
         return HealthSnapshot(
             state=self.health_state,

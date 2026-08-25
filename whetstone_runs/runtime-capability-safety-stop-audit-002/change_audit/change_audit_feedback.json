@@ -1,0 +1,35 @@
+{
+  "draft_hash": "8ca13ccf03d936e2dcca1c2a74e20bd71654091a02d73e38d024aa89e9e5140d",
+  "feedback": [
+    {
+      "affected_sections": [
+        "Spec 2: Runtime Contract / Safety Gate",
+        "Spec 3: Compatibility Contract / Consumer Boundary",
+        "Spec 4: contracts/tickerd.runtime-capabilities.v1.json / safety_gate"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "minor",
+      "claim": "The governed adapter operation vocabulary is still expressed with three different term sets across the prose specs and the machine-readable descriptor, even though the recheck intent says the specs now use the shared term and the JSON descriptor declares the exhaustive operation vocabulary.",
+      "determinism_impact": "minor",
+      "evidence": "Runtime Contract lists prose operations as \"listing work\", \"reconciling\", \"processing work\", \"invoking a processor\", and \"permitting an external side effect\". Compatibility lists \"work discovery, reconciliation, work processing, processor invocation, or external side-effect permission\". The JSON descriptor uses exact tokens: \"list_work_items\", \"reconcile\", \"process_work_item\", \"processor_invocation\", and \"external_side_effect_permission\".",
+      "feedback_id": "fb_001",
+      "in_scope": true,
+      "invariant_violated": "artifact_integrity",
+      "issue_fingerprint": "30830e82dd593eabf1354de6d5787b350ffd7ab29fca2c6880e2369f483cef64",
+      "issue_id": "iss_30830e82dd593eab",
+      "issue_type": "terminology_consistency",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Use the descriptor token vocabulary consistently in the normative prose, or explicitly present the prose labels as aliases mapped to the exact JSON tokens. Keep one source of truth for the exhaustive governed adapter operation vocabulary.",
+      "rubric_impact": null,
+      "severity_rationale": "This is a bounded consistency issue directly tied to the recheck question and prior finding. The intended boundary is clear enough to implement, but the vocabulary drift weakens exact matching between prose and the machine-readable artifact."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-5",
+    "name": "Codex Whetstone Consistency Reviewer",
+    "version": "1.0.0"
+  },
+  "round_number": 1
+}

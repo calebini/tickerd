@@ -1,0 +1,83 @@
+{
+  "capability_id": "tickerd.runtime-capabilities.v1",
+  "schema_version": "tickerd.capability-descriptor.v1",
+  "case_sensitive": true,
+  "incompatible_change_requires_new_capability_id": true,
+  "public_python_api": {
+    "module": "tickerd.capabilities",
+    "identity_name": "RUNTIME_CAPABILITY_ID",
+    "descriptor_name": "RUNTIME_CAPABILITY_DESCRIPTOR",
+    "required_identity_function": "require_runtime_capability"
+  },
+  "claims": [
+    {
+      "id": "bounded_durable_event_file_storage",
+      "summary": "A supported durable JSONL file sink construction requires positive max_bytes, positive backup_count, deterministic rotation, and fail-closed oversized-record behavior."
+    },
+    {
+      "id": "collapsed_reconciliation_cadence",
+      "summary": "At most one due reconcile cadence is represented per main loop iteration; missed intervals collapse and are not replayed as a burst."
+    },
+    {
+      "id": "failure_propagation_and_fatal_threshold",
+      "summary": "Worker or adapter failures remain visible, event-sink write failures propagate through the sink failure path, and consecutive fatal cycles stop at the configured threshold."
+    },
+    {
+      "id": "generic_pre_cycle_safety_stop",
+      "summary": "A consumer-supplied safety gate is evaluated before list_work_items, reconcile, process_work_item, processor_invocation, or external_side_effect_permission; allow continues, suspend stops further cycles, terminate_nonzero exits nonzero, and gate exceptions fail closed."
+    },
+    {
+      "id": "health_and_readiness_transitions",
+      "summary": "Startup, first-success, shutdown, safety-stop, and fatal-threshold transitions deterministically update health/readiness snapshots and retain transition evidence."
+    },
+    {
+      "id": "meaningful_or_verbose_event_summaries",
+      "summary": "Meaningful mode suppresses only successful idle non-reconcile cycle summaries; verbose mode emits every cycle summary."
+    },
+    {
+      "id": "runtime_modes",
+      "summary": "active permits processing, observe_only calls processors with side_effects_allowed=false, and suspended blocks processing inside a running cycle."
+    },
+    {
+      "id": "singleton_ownership_heartbeat",
+      "summary": "Foreground runners acquire singleton ownership before the loop, refresh owner heartbeat during operation, and release ownership on cleanup or nonzero termination."
+    },
+    {
+      "id": "tick_cadence_no_burst_catchup",
+      "summary": "Tick scheduling uses the next future boundary after cycle end and does not execute burst catch-up loops after overrun."
+    }
+  ],
+  "safety_gate": {
+    "default": "allow",
+    "outcomes": [
+      "allow",
+      "suspend",
+      "terminate_nonzero"
+    ],
+    "exception_behavior": "terminate_nonzero",
+    "precedes": [
+      "list_work_items",
+      "reconcile",
+      "process_work_item",
+      "processor_invocation",
+      "external_side_effect_permission"
+    ],
+    "governed_adapter_operation_vocabulary": {
+      "exhaustive": true,
+      "operations": [
+        "list_work_items",
+        "reconcile",
+        "process_work_item",
+        "processor_invocation",
+        "external_side_effect_permission"
+      ]
+    },
+    "terminal_reporting": {
+      "health_sink_attempts": 1,
+      "event_sink_attempts": 1,
+      "stderr_fallback_attempts": 1,
+      "recursive_failure_emission": false
+    }
+  },
+  "descriptor_ordering": "claims sorted lexicographically by id"
+}

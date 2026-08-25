@@ -1,0 +1,11 @@
+{
+  "draft_hash": "a76a066e0ebaf3a5ef0258d46195565280be70b3d4f0f7e8a82d4b6ad645c13c",
+  "feedback": [],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-5-codex",
+    "name": "Codex Whetstone Consistency Reviewer",
+    "version": "1.0.0"
+  },
+  "round_number": 1
+}

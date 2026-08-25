@@ -11,6 +11,8 @@ from tickerd.types import (
     ProcessResult,
     ReconcileResult,
     RuntimeMode,
+    SafetyContext,
+    SafetyDecision,
     WorkItem,
 )
 
@@ -70,3 +72,8 @@ class LockBackend(Protocol):
 class ConfigLoader(Protocol):
     def load(self) -> object:
         """Optional service-specific config loader hook."""
+
+
+class SafetyGate(Protocol):
+    def evaluate(self, context: SafetyContext) -> SafetyDecision:
+        """Return a pre-cycle safety decision before any governed adapter operation."""

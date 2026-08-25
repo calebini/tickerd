@@ -1,0 +1,23 @@
+{
+  "audit_brief_hash": "abbe0d94dc3b44cfa48b62c0f8be9270cf76f5519b80c52b4bb605332ae6fb89",
+  "audit_manifest_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/runtime-capability-safety-stop-audit-001/change_audit/audit_manifest.json",
+  "boundary_preserved": true,
+  "failure_reason": null,
+  "feedback_counts": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 2,
+    "nit": 0
+  },
+  "generated_at": "2026-08-25T07:37:40.611091+00:00",
+  "in_scope_feedback_ids": [
+    "fb_001",
+    "fb_002"
+  ],
+  "out_of_scope_feedback_ids": [],
+  "profile": "consistency",
+  "recommended_next_action": "manual_patch",
+  "schema_version": "change-audit-report-v1",
+  "source_feedback_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/runtime-capability-safety-stop-audit-001/change_audit/change_audit_feedback.json",
+  "verdict": "pass_with_minor_clarification"
+}

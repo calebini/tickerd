@@ -32,6 +32,8 @@ class TickerdConfig:
     event_summary_mode: EventSummaryMode = EventSummaryMode.MEANINGFUL
     event_log_max_bytes: int = 10 * 1024 * 1024
     event_log_backup_count: int = 5
+    safety_reason_max_bytes: int = 2048
+    terminal_stderr_max_bytes: int = 4096
 
     def __post_init__(self) -> None:
         positive_fields = {
@@ -49,6 +51,8 @@ class TickerdConfig:
             "reconnect_max_attempts": self.reconnect_max_attempts,
             "max_consecutive_fatal_cycles": self.max_consecutive_fatal_cycles,
             "event_log_max_bytes": self.event_log_max_bytes,
+            "safety_reason_max_bytes": self.safety_reason_max_bytes,
+            "terminal_stderr_max_bytes": self.terminal_stderr_max_bytes,
         }
         for name, value in positive_fields.items():
             if not isinstance(value, int) or value <= 0:
@@ -114,4 +118,6 @@ def load_config_from_env(
         event_summary_mode=event_summary_mode,
         event_log_max_bytes=int_value("EVENT_LOG_MAX_BYTES", defaults.event_log_max_bytes),
         event_log_backup_count=int_value("EVENT_LOG_BACKUP_COUNT", defaults.event_log_backup_count),
+        safety_reason_max_bytes=int_value("SAFETY_REASON_MAX_BYTES", defaults.safety_reason_max_bytes),
+        terminal_stderr_max_bytes=int_value("TERMINAL_STDERR_MAX_BYTES", defaults.terminal_stderr_max_bytes),
     )

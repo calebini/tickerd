@@ -1,0 +1,35 @@
+{
+  "draft_hash": "5730e23aaf32d0db145c2b4027cdb19c3085acfaa3397ca6f2310520e9cb7f1a",
+  "feedback": [
+    {
+      "affected_sections": [
+        "Spec 4: contracts/tickerd.runtime-capabilities.v1.json claims.generic_pre_cycle_safety_stop.summary",
+        "Spec 2: runtime-contract.md Safety Gate",
+        "Spec 3: compatibility.md Consumer Boundary"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "minor",
+      "claim": "The machine-readable descriptor still contains a prose governed-operation list in the generic_pre_cycle_safety_stop claim summary, while the surrounding specs make the descriptor token vocabulary the source of truth.",
+      "determinism_impact": "minor",
+      "evidence": "Spec 2 says the exhaustive governed adapter operation vocabulary is `list_work_items`, `reconcile`, `process_work_item`, `processor_invocation`, and `external_side_effect_permission`, and that prose labels such as work discovery, reconciliation, work processing, processor invocation, and side-effect permission are aliases. Spec 4's claim summary says the gate is evaluated before \"work discovery, reconciliation, processing, processor invocation, or external side-effect permission\" instead of using the exact tokens, even though Spec 4 is the machine-readable capability artifact.",
+      "feedback_id": "fb_001",
+      "in_scope": true,
+      "invariant_violated": "artifact_integrity",
+      "issue_fingerprint": "92387674f75487c32283cba4d5797c193652f58bcbe1f5cd86ff2524a0244cf6",
+      "issue_id": "iss_92387674f75487c3",
+      "issue_type": "terminology_consistency",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Rewrite the Spec 4 `generic_pre_cycle_safety_stop.summary` to use the exact token names, or explicitly identify the prose terms there as aliases while keeping the token list as the authoritative machine-readable vocabulary.",
+      "rubric_impact": null,
+      "severity_rationale": "The authoritative `safety_gate.precedes` and `governed_adapter_operation_vocabulary.operations` arrays are correct, so this does not break the core contract, but it leaves an inconsistent machine-readable summary in the exact area the recheck is auditing."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-5-codex",
+    "name": "Codex Whetstone Consistency Reviewer",
+    "version": "1.0.0"
+  },
+  "round_number": 1
+}

@@ -1,6 +1,6 @@
 [project]
 name = "tickerd"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic, durable ticker daemon kernel for Cortext services."
 requires-python = ">=3.11"
 dependencies = []
@@ -16,6 +16,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+tickerd = ["contracts/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

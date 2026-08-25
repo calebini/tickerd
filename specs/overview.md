@@ -21,8 +21,10 @@ The package owns service-agnostic runtime behavior:
 - event shape
 - graceful shutdown
 - fatal threshold behavior
-- retry/backoff helpers
+- generic retry/backoff helper utilities; consumers own service retry semantics
 - singleton ownership interfaces and local implementations
+- generic pre-cycle safety-stop mechanics
+- versioned runtime capability disclosure
 
 ## Non-Goals
 
@@ -34,6 +36,7 @@ The package owns service-agnostic runtime behavior:
 - dispatch semantics
 - service-specific failure reason catalogs
 - a global scheduler for multiple services
+- service-specific safety thresholds or unsafe-condition definitions
 
 Kinflow, Foreman, and future Cortext services adopt `tickerd` by providing adapters.
 

@@ -20,6 +20,8 @@ The package owns the boring runtime parts that should be shared by Kinflow, Fore
 - adapter-controlled side-effect blocking
 - conformance helpers for adapters
 - meaningful event emission that suppresses idle no-op summaries by default
+- versioned runtime capability disclosure
+- generic pre-cycle safety stops
 
 The core intentionally does not contain Kinflow concepts, names, environment variables, dispatch behavior, persistence details, or provider bindings. Kinflow is expected to consume `tickerd` as an adapter.
 
@@ -87,6 +89,33 @@ python -m pytest
 ```
 
 The reusable adapter smoke entry point is `tickerd.conformance.assert_basic_adapter_conformance`.
+
+## Runtime Capability
+
+Consumers can exact-match the installed runtime capability:
+
+```python
+from tickerd import RUNTIME_CAPABILITY_ID, require_runtime_capability
+
+descriptor = require_runtime_capability("tickerd.runtime-capabilities.v1")
+assert descriptor["capability_id"] == RUNTIME_CAPABILITY_ID
+```
+
+The machine-readable descriptor is `contracts/tickerd.runtime-capabilities.v1.json`.
+
+## Safety Gate
+
+`ForegroundRunner` accepts an optional safety gate. It is evaluated before work discovery, reconciliation, processing, processor invocation, or side-effect permission. If omitted, Tickerd uses the explicit safe default: `allow`.
+
+```python
+from tickerd import SafetyDecision
+
+class StoragePressureGate:
+    def evaluate(self, context):
+        if critical_pressure():
+            return SafetyDecision.terminate_nonzero("critical_pressure", {"source": "storage"})
+        return SafetyDecision.allow()
+```
 
 ## Event Volume
 

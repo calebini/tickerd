@@ -34,6 +34,12 @@ class EventSummaryMode(StrEnum):
     VERBOSE = "verbose"
 
 
+class SafetyAction(StrEnum):
+    ALLOW = "allow"
+    SUSPEND = "suspend"
+    TERMINATE_NONZERO = "terminate_nonzero"
+
+
 class ProcessStatus(StrEnum):
     PROCESSED = "processed"
     BLOCKED = "blocked"
@@ -54,6 +60,33 @@ class CycleEnvelope:
     scheduled_tick_ts: datetime
     actual_start_ts: datetime
     runtime_mode: RuntimeMode
+
+
+@dataclass(frozen=True)
+class SafetyContext:
+    trace_id: str
+    safety_check_id: str
+    scheduled_tick_ts: datetime
+    actual_start_ts: datetime
+
+
+@dataclass(frozen=True)
+class SafetyDecision:
+    action: SafetyAction
+    reason: str = "unspecified"
+    facts: Mapping[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def allow(cls) -> "SafetyDecision":
+        return cls(SafetyAction.ALLOW, "allow")
+
+    @classmethod
+    def suspend(cls, reason: str, facts: Mapping[str, Any] | None = None) -> "SafetyDecision":
+        return cls(SafetyAction.SUSPEND, reason, facts or {})
+
+    @classmethod
+    def terminate_nonzero(cls, reason: str, facts: Mapping[str, Any] | None = None) -> "SafetyDecision":
+        return cls(SafetyAction.TERMINATE_NONZERO, reason, facts or {})
 
 
 @dataclass(frozen=True)

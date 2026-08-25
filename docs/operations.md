@@ -36,7 +36,25 @@ events = JsonlFileEventSink(
 )
 ```
 
+For capability-conforming durable file storage, prefer:
+
+```python
+events = JsonlFileEventSink.bounded(
+    "/var/lib/example/worker/events.jsonl",
+    max_bytes=config.event_log_max_bytes,
+    backup_count=config.event_log_backup_count,
+)
+```
+
 The default config values retain the active file plus five backups of 10 MiB each. Services may choose stricter limits, but production must not leave durable JSONL unbounded.
+
+Oversized individual records fail closed before a partial or unbounded record is written.
+
+## Safety Stops
+
+Use a safety gate when a service needs to stop before discovery, reconciliation, processing, or side effects. Tickerd supports `allow`, `suspend`, and `terminate_nonzero`.
+
+Safety-stop reporting is bounded: one health write, one event write, and at most one stderr fallback when the event sink is unavailable.
 
 ## Health
 

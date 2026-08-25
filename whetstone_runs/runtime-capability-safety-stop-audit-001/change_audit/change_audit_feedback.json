@@ -1,0 +1,58 @@
+{
+  "draft_hash": "abbe0d94dc3b44cfa48b62c0f8be9270cf76f5519b80c52b4bb605332ae6fb89",
+  "feedback": [
+    {
+      "affected_sections": [
+        "Spec 1: overview.md / Scope",
+        "Spec 3: compatibility.md / Capability Scope",
+        "Audit Notes / Boundary"
+      ],
+      "authority_impact": "minor",
+      "baseline_severity": "minor",
+      "claim": "Retry ownership is inconsistent across the audited specs: the overview lists retry/backoff helpers as Tickerd-owned scope, while the audit boundary and compatibility contract assign retry semantics to consumers or exclude them from the capability.",
+      "determinism_impact": null,
+      "evidence": "Spec 1 says Tickerd owns \"retry/backoff helpers\". The Audit Notes say consumers own \"retries and domain reconciliation\". Spec 3 says the capability does not cover \"retry semantics\".",
+      "feedback_id": "fb_001",
+      "in_scope": true,
+      "invariant_violated": "authority_boundary",
+      "issue_fingerprint": "6eda6ee8751ca87338db19434f1700041fce69404c739318b2bc5de4c4022daa",
+      "issue_id": "iss_6eda6ee8751ca873",
+      "issue_type": "terminology_consistency",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Align the overview wording with the boundary by distinguishing generic helper utilities from consumer-owned retry semantics, or remove retry/backoff from the Tickerd-owned scope if it is outside this compatibility contract.",
+      "rubric_impact": null,
+      "severity_rationale": "This is a small but direct boundary inconsistency in an audit focused on service-agnostic capability ownership."
+    },
+    {
+      "affected_sections": [
+        "Spec 2: runtime-contract.md / Safety Gate",
+        "Spec 3: compatibility.md / Consumer Boundary",
+        "Spec 4: tickerd.runtime-capabilities.v1.json / safety_gate.precedes"
+      ],
+      "authority_impact": "minor",
+      "baseline_severity": "minor",
+      "claim": "The prose contract uses the broader term \"adapter calls\" for the safety-stop boundary, but the machine-readable descriptor enumerates only narrower operation names and does not state whether those exhaust all adapter calls.",
+      "determinism_impact": null,
+      "evidence": "Spec 2 says suspend performs no \"adapter calls\" and the gate is evaluated before processor invocation and side-effect permission. Spec 3 says Tickerd evaluates before \"work discovery, reconciliation, processing, and adapter calls\". Spec 4 lists only \"list_work_items\", \"reconcile\", \"process_work_item\", \"processor_invocation\", and \"external_side_effect_permission\" under safety_gate.precedes.",
+      "feedback_id": "fb_002",
+      "in_scope": true,
+      "invariant_violated": "artifact_integrity",
+      "issue_fingerprint": "138d7f7c1ad599c914f86f71c218d712685bc141a137359cef04359ad0c4cb1e",
+      "issue_id": "iss_138d7f7c1ad599c9",
+      "issue_type": "artifact_reference_consistency",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Use one operation vocabulary across prose and JSON. Either define \"adapter calls\" as exactly the listed precedes entries, or add an explicit descriptor entry/field that represents adapter calls consistently with the prose.",
+      "rubric_impact": null,
+      "severity_rationale": "The mismatch is limited and easy to align, but it affects the exact machine-readable compatibility boundary under audit."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "GPT-5",
+    "name": "Codex Whetstone Consistency Reviewer",
+    "version": "1.0.0"
+  },
+  "round_number": 1
+}
