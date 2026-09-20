@@ -1,5 +1,9 @@
 # tickerd
 
+<p align="center">
+  <img src="docs/assets/tickerd-banner.png" alt="Tickerd: small tasks, big progress" width="720">
+</p>
+
 `tickerd` is a small daemon kernel for Cortext services.
 
 Bring a small adapter and config; get a deterministic, durable ticker daemon.
