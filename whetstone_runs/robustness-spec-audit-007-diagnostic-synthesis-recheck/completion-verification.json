@@ -1,0 +1,71 @@
+{
+  "verified_at": "2026-09-27T10:14:36.448127+00:00",
+  "result": {
+    "verdict": "needs_revision",
+    "boundary_preserved": false,
+    "feedback_counts": {
+      "blocker": 0,
+      "major": 1,
+      "minor": 0,
+      "nit": 0
+    },
+    "report": "change_audit/change_audit_report.json",
+    "review_feedback_produced": true,
+    "source_hashes_unchanged": true,
+    "reviewer_passes": 1,
+    "automatic_retries": false,
+    "editor_invoked": false,
+    "payload_authorization": "User instructed: Ok commence the reaudit, referring to the staged packet and disclosed one-pass SOL 5.6 scope."
+  },
+  "files": [
+    {
+      "staged_path": "inputs/specs/runtime-contract.md",
+      "sha256": "4d99c996e0a37e3e75300439172fe7242823ee5474d2e3871db61b6b348e3859",
+      "unchanged": true,
+      "source_and_commit_match": true
+    },
+    {
+      "staged_path": "inputs/specs/compatibility.md",
+      "sha256": "44f9259bd18f8621b3f0402a3d9a5537b875e614b1000871f989c414c4c9a66a",
+      "unchanged": true,
+      "source_and_commit_match": true
+    },
+    {
+      "staged_path": "inputs/docs/operations.md",
+      "sha256": "d901f23895e7c0679762910b8fa2792300d9d395d44b299161d0b98d00d3a9cb",
+      "unchanged": true,
+      "source_and_commit_match": true
+    },
+    {
+      "staged_path": "inputs/contracts/tickerd.runtime-capabilities.v1.json",
+      "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b",
+      "unchanged": true,
+      "source_and_commit_match": true
+    },
+    {
+      "staged_path": "audit-notes.md",
+      "sha256": "407fe6a51d7d345843ed1d5d5c68c0b97bb1743934fd3b622968664af5fbd75e",
+      "unchanged": true
+    },
+    {
+      "staged_path": "run-audit.sh",
+      "sha256": "430e607012c9aafcedd20aa5858141ff33f5de7da44c7ff31ec26bb7ea2e01b3",
+      "unchanged": true
+    },
+    {
+      "staged_path": "prepared/audit_brief.md",
+      "sha256": "1acd208c0c7035692aaaa0bc8b0154840436f864625105855e8b0a5ba64bdf43",
+      "unchanged": true
+    },
+    {
+      "staged_path": "prepared/reviewer_prompt.md",
+      "sha256": "b74b389e12b913f5abf067938a78f9e882e40dee7c884b0440ddc4e204de1326",
+      "unchanged": true
+    },
+    {
+      "staged_path": "prepared/audit_manifest.json",
+      "sha256": "2afc3d65bc1b0c943a8d54183c031fa210848947051adb2e5da6a6cea5085748",
+      "unchanged": true
+    }
+  ]
+}

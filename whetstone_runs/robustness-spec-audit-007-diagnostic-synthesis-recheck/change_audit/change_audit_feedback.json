@@ -1,0 +1,35 @@
+{
+  "draft_hash": "1acd208c0c7035692aaaa0bc8b0154840436f864625105855e8b0a5ba64bdf43",
+  "feedback": [
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Cycle Completion",
+        "inputs/specs/runtime-contract.md#Health and Readiness",
+        "inputs/specs/runtime-contract.md#Shutdown"
+      ],
+      "authority_impact": "minor",
+      "baseline_severity": "major",
+      "claim": "The cycle-outcome rules do not deterministically specify the health snapshot's last failure reason for shutdown-interrupted cycles or terminal infrastructure and safety outcomes.",
+      "determinism_impact": "major",
+      "evidence": "The health snapshot requires a \"last failure reason.\" Successful-cycle rows explicitly clear it, and the adapter-failure row explicitly records a failure, but the shutdown-interrupted row states only \"Retain prior successful identity; terminal health is DOWN\" and the safety/infrastructure row states only \"Retain prior successful identity; terminal health is DOWN.\" The Health and Readiness and Shutdown sections define terminal state, evidence, and primary-reason precedence without saying whether the snapshot records the selected terminal reason, preserves a prior recoverable reason, or clears it. For example, after a recoverable failed cycle followed by a clean shutdown interruption, implementations can validly preserve the adapter reason, replace it with requested shutdown, or clear it, producing different observable snapshots.",
+      "feedback_id": "fb_001",
+      "in_scope": true,
+      "invariant_violated": "deterministic_behavior",
+      "issue_fingerprint": "addadd84e742e627b9ae1ecaf387410d66e47b40537f414bf4f79e6cf49edfab",
+      "issue_id": "iss_addadd84e742e627",
+      "issue_type": "underspecified_terminal_failure_reason",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Add one small rule to the cycle-completion table or Health and Readiness section defining last-failure-reason treatment for each terminal class. State explicitly whether clean requested shutdown preserves or clears an earlier reason, and require terminal failures to record the selected primary terminal reason, or specify another deterministic mapping consistent with the precedence table.",
+      "rubric_impact": null,
+      "severity_rationale": "This directly affects the audit question requiring every completion classification to determine failure reason and leaves a required health field observably implementation-dependent across common shutdown and terminal paths."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-5.6-sol",
+    "name": "Codex Whetstone Consistency Reviewer",
+    "version": "1.0.0"
+  },
+  "round_number": 1
+}

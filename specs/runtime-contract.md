@@ -166,6 +166,28 @@ publication at startup, cycle completion, failure, state/readiness transition, a
 shutdown. Coincident triggers may share one write. Safety-stop suspension is an
 exception: its terminal health snapshot is attempted once and is not republished.
 
+For every terminal cycle-completion class, `last_failure_reason` is replaced by
+the current terminal reason; it neither preserves an earlier recoverable reason
+nor becomes empty solely because shutdown is clean. Use the following mapping
+when setting internal terminal health and constructing its snapshot:
+
+| Terminal condition | `last_failure_reason` |
+| --- | --- |
+| Timely requested shutdown with no higher-priority terminal failure, including interruption after a recoverable adapter failure below threshold | `requested` |
+| Shutdown grace expiry with no higher-priority failure | `shutdown_grace_exceeded` |
+| Fatal cycle threshold with no higher-priority failure | `fatal_threshold_exceeded` |
+| Safety termination, ownership failure, ordinary sink failure, or cleanup failure | The selected primary terminal reason under the Shutdown precedence table |
+| Safety-stop suspension with no pending shutdown or independent terminal failure | `safety_suspend` |
+
+A safety suspension with shutdown already pending uses the applicable shutdown
+row, while its diagnostic retains the selected safety action. Recompute the
+internal field when later causes change the primary terminal reason. The snapshot
+contains the value selected from causes known at construction time: later shutdown,
+reporting, or cleanup failures do not rewrite it or restore a consumed health
+attempt. If health publication is skipped or fails, no persisted update is claimed.
+Earlier adapter failures remain in the required event evidence; this field describes
+the current terminal cause rather than the history of failures.
+
 ## Event Emission
 
 The durable event stream is for operator evidence, not a heartbeat counter.
@@ -239,7 +261,8 @@ and safety stops, use this sequence:
 
 1. Set internal health to `DOWN` and not ready, and collect the initiating cause,
    completed-call result, pending shutdown, and any known failures.
-2. Attempt the terminal health write first, unless that sink has already failed
+2. Set `last_failure_reason` using Health and Readiness, then attempt the terminal
+   health write first, unless that sink has already failed
    or its terminal attempt has already been consumed. Record any health-write
    failure before constructing the event diagnostic.
 3. Construct and attempt the event diagnostic with the known health-write result,
@@ -553,6 +576,14 @@ Before these targets are described as implemented, executable checks must cover:
   runtime modes, with empty/nonempty discovery and due/not-due reconciliation.
   Blocked items alone do not fail a cycle. Verify identity, failure reason, health,
   and counter updates; safety suspension never creates a successful cycle.
+- After a recoverable failure, check every terminal-reason mapping above. Clean
+  shutdown replaces the prior reason with `requested`; grace, threshold, safety,
+  and infrastructure cases use their specified reason and precedence. Cover
+  safety suspension both with shutdown pending and with shutdown requested later.
+  Verify that later ordinary event-write or cleanup failure reapplies precedence
+  to the internal reason without rewriting the already-attempted health snapshot;
+  safety-reporting failures retain their precedence exception. A previously failed
+  health sink is not retried, and failed publication is not claimed as persisted.
 - With multiple reconciliation batches, check success, failed return, exception,
   skipping, and shutdown during both an intermediate and final batch. Only full
   reconciliation success advances its checkpoint, even if processing failed;

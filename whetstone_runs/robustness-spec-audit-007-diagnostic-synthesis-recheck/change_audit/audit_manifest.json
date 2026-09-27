@@ -1,0 +1,30 @@
+{
+  "audit_notes_hash": "407fe6a51d7d345843ed1d5d5c68c0b97bb1743934fd3b622968664af5fbd75e",
+  "audit_notes_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-007-diagnostic-synthesis-recheck/audit-notes.md",
+  "client": {
+    "model": "gpt-5.6-sol",
+    "name": "codex",
+    "version": "codex-cli 0.158.0-alpha.2.1"
+  },
+  "generated_at": "2026-09-27T10:13:12.314235+00:00",
+  "profile": "consistency",
+  "schema_version": "change-audit-manifest-v1",
+  "specs": [
+    {
+      "hash": "4d99c996e0a37e3e75300439172fe7242823ee5474d2e3871db61b6b348e3859",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-007-diagnostic-synthesis-recheck/inputs/specs/runtime-contract.md"
+    },
+    {
+      "hash": "44f9259bd18f8621b3f0402a3d9a5537b875e614b1000871f989c414c4c9a66a",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-007-diagnostic-synthesis-recheck/inputs/specs/compatibility.md"
+    },
+    {
+      "hash": "d901f23895e7c0679762910b8fa2792300d9d395d44b299161d0b98d00d3a9cb",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-007-diagnostic-synthesis-recheck/inputs/docs/operations.md"
+    },
+    {
+      "hash": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-007-diagnostic-synthesis-recheck/inputs/contracts/tickerd.runtime-capabilities.v1.json"
+    }
+  ]
+}

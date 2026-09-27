@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "checked_at": "2026-09-27T10:05:29.411732+00:00",
+  "source_commit": "dbd4821e147a20fe1d77290a512ac4945a677545",
+  "snapshots_match_committed_and_worktree_files": true,
+  "manifest_schema_valid": true,
+  "reviewer_prompt_rendered": true,
+  "shell_syntax_valid": true,
+  "cli_subcommand_available": true,
+  "client_version": "codex-cli 0.158.0-alpha.2.1",
+  "live_client_calls": 0,
+  "audit_output_exists": false,
+  "launch_command": "sh /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-007-diagnostic-synthesis-recheck/run-audit.sh"
+}
