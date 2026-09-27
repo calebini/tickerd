@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "verified_at": "2026-09-27T09:59:34.330609+00:00",
+  "workflow": "manual_bounded_synthesis",
+  "model_invocations": 0,
+  "independent_reaudit": false,
+  "runtime_tests_run": false,
+  "runtime_tests_note": "Specification-only change; executable behavior and tests unchanged. New acceptance cases remain pending implementation.",
+  "files": [
+    {
+      "path": "specs/runtime-contract.md",
+      "before_sha256": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731",
+      "after_sha256": "4d99c996e0a37e3e75300439172fe7242823ee5474d2e3871db61b6b348e3859"
+    },
+    {
+      "path": "specs/compatibility.md",
+      "before_sha256": "33a5805de259f186633a0fd50a213bd77435d93898de958d374450bdc844601e",
+      "after_sha256": "44f9259bd18f8621b3f0402a3d9a5537b875e614b1000871f989c414c4c9a66a"
+    },
+    {
+      "path": "docs/operations.md",
+      "before_sha256": "d1a33b41333fd18bdd1457651f63f57748874596f24d3be2cbe29f9e3b917b32",
+      "after_sha256": "d901f23895e7c0679762910b8fa2792300d9d395d44b299161d0b98d00d3a9cb"
+    }
+  ],
+  "checks": {
+    "protected_files_unchanged": 235,
+    "protected_inventory_unchanged": true,
+    "unchanged_sections_preserved": true,
+    "changed_sections": {
+      "specs/runtime-contract.md": [
+        "__intro__",
+        "Reconcile Cadence",
+        "Runtime Modes",
+        "Ordinary Sink Failures",
+        "Terminal Reporting Order",
+        "Safety Gate",
+        "Maintenance Cadence",
+        "Robustness Acceptance Checks"
+      ],
+      "specs/compatibility.md": [
+        "Robustness Revision (Accepted, Pending Implementation)"
+      ],
+      "docs/operations.md": [
+        "Planned Robustness Revision",
+        "Safety Stops"
+      ]
+    },
+    "markdown_targets_exist": true,
+    "v1_descriptor_parity": true,
+    "v2_not_published": true,
+    "claim_count": 16,
+    "claim_ids_unique_sorted": true,
+    "inherited_claim_ids_preserved": true,
+    "cycle_identity_in_committed_spec": true,
+    "terminal_compact_variants": 6,
+    "terminal_compact_max_bytes": 179,
+    "cleanup_compact_bytes": {
+      "ownership_release_failed": 121,
+      "cleanup_failed": 111
+    },
+    "minimum_budget_still_179": true,
+    "diff_whitespace": "passed"
+  }
+}

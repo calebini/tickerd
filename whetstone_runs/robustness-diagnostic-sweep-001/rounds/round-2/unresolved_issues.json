@@ -1,0 +1,46 @@
+{
+  "draft_hash": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731",
+  "round_number": 2,
+  "unresolved_issues": [
+    {
+      "affected_sections": [
+        "Reconcile Cadence",
+        "Shutdown",
+        "Robustness Acceptance Checks"
+      ],
+      "blocking_acceptance": true,
+      "claim": "The specification does not define when `last_reconcile_boundary_ms` advances, so failed or interrupted reconciliation can either be retried or silently treated as completed depending on the implementation.",
+      "in_scope": true,
+      "issue_fingerprint": "9a1aad5751a180831a51baf2e9237c787058c95d8987d0054da8348bd80fb77c",
+      "issue_id": "iss_9a1aad5751a18083",
+      "normalized_severity": "blocker"
+    },
+    {
+      "affected_sections": [
+        "Safety Gate",
+        "Terminal Reporting Order",
+        "Robustness Acceptance Checks"
+      ],
+      "blocking_acceptance": true,
+      "claim": "Detailed safety-terminal evidence has bounded-size requirements but no deterministic normalization and truncation algorithm, allowing identical reason facts and budgets to produce different retained evidence.",
+      "in_scope": true,
+      "issue_fingerprint": "eeec01aab49b608b3095b4c2f6717b4db162a7f7494cc949bf7162cd40cff3b4",
+      "issue_id": "iss_eeec01aab49b608b",
+      "normalized_severity": "major"
+    },
+    {
+      "affected_sections": [
+        "Health and Readiness",
+        "Maintenance Cadence",
+        "Singleton Ownership",
+        "Robustness Acceptance Checks"
+      ],
+      "blocking_acceptance": true,
+      "claim": "Maintenance intervals lack an initial anchor and post-delay deadline advancement rule, so identical clocks and callback histories can produce different heartbeat and health-publication schedules.",
+      "in_scope": true,
+      "issue_fingerprint": "9771d06514cb5000a4da393f6b457946b7d44fe48d66db14323986c7e0164d1f",
+      "issue_id": "iss_9771d06514cb5000",
+      "normalized_severity": "major"
+    }
+  ]
+}

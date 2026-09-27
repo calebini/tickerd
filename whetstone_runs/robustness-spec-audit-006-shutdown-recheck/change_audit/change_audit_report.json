@@ -1,0 +1,20 @@
+{
+  "audit_brief_hash": "e1fca0f6175ed688d3ca55597968b2822002ad5d4bc330aa04c52e559902e1c0",
+  "audit_manifest_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-006-shutdown-recheck/change_audit/audit_manifest.json",
+  "boundary_preserved": true,
+  "failure_reason": null,
+  "feedback_counts": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "nit": 0
+  },
+  "generated_at": "2026-09-27T07:05:54.136658+00:00",
+  "in_scope_feedback_ids": [],
+  "out_of_scope_feedback_ids": [],
+  "profile": "consistency",
+  "recommended_next_action": "none",
+  "schema_version": "change-audit-report-v1",
+  "source_feedback_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-006-shutdown-recheck/change_audit/change_audit_feedback.json",
+  "verdict": "pass"
+}

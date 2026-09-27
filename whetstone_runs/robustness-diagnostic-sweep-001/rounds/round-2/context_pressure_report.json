@@ -1,0 +1,110 @@
+{
+  "action_taken": "none",
+  "behavior": "observability_only",
+  "components": [
+    {
+      "byte_count": 26861,
+      "char_count": 26853,
+      "estimated_tokens": 6714,
+      "exists": true,
+      "kind": "mutable_draft",
+      "label": "draft_before",
+      "path": "rounds/round-2/context/draft_before.md",
+      "read_error": "",
+      "required": true,
+      "role": "draft",
+      "sha256": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731"
+    },
+    {
+      "byte_count": 11469,
+      "char_count": 11469,
+      "estimated_tokens": 2868,
+      "exists": true,
+      "kind": "rubric",
+      "label": "rubric",
+      "path": "rounds/round-2/context/rubric.md",
+      "read_error": "",
+      "required": true,
+      "role": "rubric",
+      "sha256": "ddcdfed1b43763d4562febdf6e85fbc0178afb91a737662722ea565d039376fe"
+    },
+    {
+      "byte_count": 7694,
+      "char_count": 7694,
+      "estimated_tokens": 1924,
+      "exists": true,
+      "kind": "reference_context",
+      "label": "reference:compatibility",
+      "path": "rounds/round-2/context/reference_compatibility.md",
+      "read_error": "",
+      "required": true,
+      "role": "reference_context",
+      "sha256": "33a5805de259f186633a0fd50a213bd77435d93898de958d374450bdc844601e"
+    },
+    {
+      "byte_count": 5929,
+      "char_count": 5929,
+      "estimated_tokens": 1483,
+      "exists": true,
+      "kind": "reference_context",
+      "label": "reference:operations",
+      "path": "rounds/round-2/context/reference_operations.md",
+      "read_error": "",
+      "required": true,
+      "role": "reference_context",
+      "sha256": "d1a33b41333fd18bdd1457651f63f57748874596f24d3be2cbe29f9e3b917b32"
+    },
+    {
+      "byte_count": 3457,
+      "char_count": 3457,
+      "estimated_tokens": 865,
+      "exists": true,
+      "kind": "reference_context",
+      "label": "reference:v1_capability",
+      "path": "rounds/round-2/context/reference_v1_capability.json",
+      "read_error": "",
+      "required": true,
+      "role": "reference_context",
+      "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b"
+    },
+    {
+      "byte_count": 5925,
+      "char_count": 5925,
+      "estimated_tokens": 1482,
+      "exists": true,
+      "kind": "reference_context",
+      "label": "reference:sweep_notes",
+      "path": "rounds/round-2/context/reference_sweep_notes.md",
+      "read_error": "",
+      "required": true,
+      "role": "reference_context",
+      "sha256": "130442f3fe37f177c3dc524fa39634e53009e38ebe753c62003a2e917d30e059"
+    }
+  ],
+  "estimate_method": "ceil(char_count / 4); advisory only, not provider tokenizer output",
+  "generated_at": "2026-09-27T07:18:11.748529+00:00",
+  "phase": "phase_1",
+  "profile": "determinism",
+  "referenced_context": {
+    "reference_count": 0,
+    "references": []
+  },
+  "report_scope": "round_prompt_context",
+  "root": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001",
+  "round_number": 2,
+  "schema_version": "context-pressure-v1",
+  "thresholds": {
+    "component_warning_bytes": 300000,
+    "reference_count_warning": 8,
+    "total_warning_bytes": 800000
+  },
+  "totals": {
+    "byte_count": 61335,
+    "char_count": 61327,
+    "component_count": 6,
+    "estimated_tokens": 15336,
+    "existing_component_count": 6,
+    "reference_context_count": 4
+  },
+  "warnings": []
+}

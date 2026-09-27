@@ -1,0 +1,82 @@
+{
+  "status": "diagnostic_completed",
+  "workflow": "diagnostic-sweep",
+  "model": "gpt-5.6-sol",
+  "reasoning_effort": "medium",
+  "profile_set": "stateful_system",
+  "profiles": [
+    "structural_integrity",
+    "determinism",
+    "operability"
+  ],
+  "reviewer_passes": 3,
+  "nominal_client_invocations": 3,
+  "maximum_client_invocations_including_builtin_retries": 6,
+  "timeout_seconds_per_invocation": 360,
+  "maximum_client_wait_seconds_excluding_overhead": 2160,
+  "editor_invoked": false,
+  "convergence_enabled": false,
+  "client_command": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+  "client_version": "0.158.0-alpha.2.1",
+  "source_baseline": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-006-shutdown-recheck",
+  "files": [
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/runtime-contract.md",
+      "staged_path": "inputs/specs/runtime-contract.md",
+      "sha256": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/compatibility.md",
+      "staged_path": "inputs/specs/compatibility.md",
+      "sha256": "33a5805de259f186633a0fd50a213bd77435d93898de958d374450bdc844601e"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/docs/operations.md",
+      "staged_path": "inputs/docs/operations.md",
+      "sha256": "d1a33b41333fd18bdd1457651f63f57748874596f24d3be2cbe29f9e3b917b32"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/contracts/tickerd.runtime-capabilities.v1.json",
+      "staged_path": "inputs/contracts/tickerd.runtime-capabilities.v1.json",
+      "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b"
+    },
+    {
+      "staged_path": "spec.md",
+      "sha256": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731"
+    },
+    {
+      "staged_path": "spec.history.md",
+      "sha256": "01e64323cad3d7e13d7e0a41d5524f6ebe817a126ee470775cccc52413faafac"
+    },
+    {
+      "staged_path": "sweep-notes.md",
+      "sha256": "130442f3fe37f177c3dc524fa39634e53009e38ebe753c62003a2e917d30e059"
+    },
+    {
+      "staged_path": "orchestrator_config.yaml",
+      "sha256": "4eded8445f406afe9cfe24c8b1914ada070322c0e43bf097b0f324b9a379c445"
+    },
+    {
+      "staged_path": "run-sweep.sh",
+      "sha256": "c7536e9eb8875e877e5b7961fdf940c9d2bdad781526dbefb66cb31be0b43d28"
+    },
+    {
+      "staged_path": "prepared/standard-v1-rubric.md",
+      "sha256": "ddcdfed1b43763d4562febdf6e85fbc0178afb91a737662722ea565d039376fe"
+    }
+  ],
+  "execution_result": {
+    "verified_at": "2026-09-27T07:21:04.715212+00:00",
+    "actual_client_invocations": 3,
+    "retry_count": 0,
+    "profile_count": 3,
+    "feedback_count": 7,
+    "blocker_count": 3,
+    "major_count": 4,
+    "recommendation": "run_bounded_synthesis",
+    "editor_invoked": false,
+    "spec_mutated": false,
+    "source_snapshots_unchanged": true,
+    "report_path": "rounds/profile_sweep_report.md"
+  }
+}

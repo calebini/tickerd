@@ -1,0 +1,126 @@
+{
+  "draft_hash": "2895280936ea3790dd5e0fbf3011e54e355635a3ffcd34f6b2ab6bb647a37b36",
+  "feedback": [
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Shutdown",
+        "inputs/specs/runtime-contract.md#Fatal Threshold",
+        "inputs/specs/runtime-contract.md#Health and Readiness"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "major",
+      "claim": "The contract does not determine the result when a shutdown request overlaps a recoverable adapter failure in the in-flight call.",
+      "determinism_impact": "major",
+      "evidence": "Shutdown says normal requested shutdown exits zero \"unless an independent terminal failure occurs,\" but it neither defines \"independent terminal failure\" nor states whether an adapter exception returned after the request remains a failed cycle, affects the fatal counter, changes the exit status, or requires failure evidence. Adapter exceptions are otherwise recoverable cycle failures, while incomplete shutdown cycles are not successful cycles.",
+      "feedback_id": "fb_consistency_001",
+      "in_scope": true,
+      "invariant_violated": "deterministic_behavior",
+      "issue_fingerprint": "5f81c311e8f7824f31d92862f1002976733f4b72c107cb0f1d5659179c5be8e9",
+      "issue_id": "iss_5f81c311e8f7824f",
+      "issue_type": "failure_precedence_ambiguity",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Add one precedence rule for an in-flight call that fails after shutdown is requested: specify cycle classification, health/failure evidence, fatal-counter treatment, cleanup behavior, and exit status. Define whether such an adapter failure is or is not the \"independent terminal failure\" referenced by Shutdown.",
+      "rubric_impact": null,
+      "severity_rationale": "This overlap is explicitly within the audit questions and can produce different exit codes and terminal evidence across conforming implementations."
+    },
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Safety Gate",
+        "inputs/specs/runtime-contract.md#Ordinary Sink Failures"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "major",
+      "claim": "Safety-stop reporting requires evidence of reporting failures but does not define an attempt order that makes that evidence constructible.",
+      "determinism_impact": "major",
+      "evidence": "Safety terminal evidence must include \"reporting failures, if any,\" while health and event sinks are each attempted at most once and stderr is allowed only if the event sink rejects its diagnostic. If the event diagnostic is written before the health attempt and the health attempt then fails, the successful event cannot contain that later failure and no stderr fallback is permitted. The ordinary sink-failure section likewise depends on bounded independent terminal writes without establishing their order.",
+      "feedback_id": "fb_consistency_002",
+      "in_scope": true,
+      "invariant_violated": "artifact_integrity",
+      "issue_fingerprint": "789a49e049e9cf9aad0bdeb81e58445325f2c0d71954e692ba33a99c20c86dab",
+      "issue_id": "iss_789a49e049e9cf9a",
+      "issue_type": "terminal_reporting_order_ambiguity",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Specify a deterministic reporting sequence, such as attempting terminal health first, then constructing the event diagnostic with the health result, and using stderr only after an event-write failure. State that this sequence is the mechanism by which all known reporting failures are included without retrying a sink.",
+      "rubric_impact": null,
+      "severity_rationale": "The current rules cannot all be satisfied under every permitted attempt order, directly affecting required terminal evidence and bounded failure handling."
+    },
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Safety Gate",
+        "inputs/specs/runtime-contract.md#Durable File Event Storage",
+        "inputs/specs/compatibility.md#Robustness Revision (Accepted, Pending Implementation)"
+      ],
+      "authority_impact": "major",
+      "baseline_severity": "major",
+      "claim": "The planned v2 contract continues to name the frozen v1 descriptor as the machine-readable source of truth for behavior that v2 must claim, leaving v2 authority and inheritance ambiguous.",
+      "determinism_impact": null,
+      "evidence": "The runtime contract says the governed-operation vocabulary is exhaustive \"for tickerd.runtime-capabilities.v1\" and that \"the machine-readable capability descriptor is the source of truth.\" It similarly states oversized-record behavior specifically for v1. Compatibility instead requires the combined revision to ship as v2 with matching v2 descriptors and forbids treating v1 and v2 as interchangeable.",
+      "feedback_id": "fb_consistency_003",
+      "in_scope": true,
+      "invariant_violated": "authority_boundary",
+      "issue_fingerprint": "750ae1c66a7690e7b229022957d2b224787247dbe073f8c144f72943d80816df",
+      "issue_id": "iss_750ae1c66a7690e7",
+      "issue_type": "capability_authority_mismatch",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "State explicitly which v1 guarantees v2 inherits unchanged, require those inherited claims and the governed-operation vocabulary to appear in the v2 descriptor, and identify the v2 descriptor as the machine-readable authority for a v2 implementation. Keep the v1 descriptor frozen as the compatibility baseline.",
+      "rubric_impact": null,
+      "severity_rationale": "Capability identity and descriptor authority control what consumers may exact-match; ambiguity here can yield divergent v2 descriptors or an implementation that incorrectly relies on v1 certification."
+    },
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Safety Gate",
+        "inputs/specs/compatibility.md#Robustness Revision (Accepted, Pending Implementation)",
+        "inputs/docs/operations.md#Planned Robustness Revision"
+      ],
+      "authority_impact": "major",
+      "baseline_severity": "major",
+      "claim": "The fixed 512-byte minimum is an incompatible configuration restriction without a stated derivation from the mandatory compact fallback record.",
+      "determinism_impact": null,
+      "evidence": "The runtime contract requires `terminal_stderr_max_bytes` to be at least 512 bytes, compatibility classifies this as an incompatible validation change, and operations repeats it. The documents do not show that 512 bytes are necessary to encode the compact record's required fields; identifiers and consumer details may already be omitted.",
+      "feedback_id": "fb_consistency_004",
+      "in_scope": true,
+      "invariant_violated": "scope_control",
+      "issue_fingerprint": "5b55442bc8a6f75604f608885a4ce896253e561ef14d0d79cac3b4b2ea75c3e6",
+      "issue_id": "iss_5b55442bc8a6f756",
+      "issue_type": "unnecessary_incompatible_scope",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Replace the fixed minimum with validation against a precisely defined mandatory compact fallback record, or document and test the calculation that makes 512 bytes the smallest viable bound. If a smaller budget can encode all mandatory fields, preserve it rather than forcing this incompatible scope addition.",
+      "rubric_impact": null,
+      "severity_rationale": "The audit brief expressly requires challenging the 512-byte minimum; as written it forces migration and contributes to the v2 boundary without demonstrating necessity."
+    },
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Maintenance Cadence",
+        "inputs/specs/runtime-contract.md#Singleton Ownership",
+        "inputs/specs/runtime-contract.md#Robustness Acceptance Checks"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "minor",
+      "claim": "The acceptance checks do not cover ownership expiring during a slow synchronous callback in ordinary active operation.",
+      "determinism_impact": null,
+      "evidence": "Maintenance Cadence permits callbacks to delay renewal, limits expiring-lease support to configurations that keep ownership valid throughout adapter execution, and requires renewal rejection after ownership loss. Singleton Ownership then forbids any further adapter call after renewal failure. The checks exercise slow-call delay and renewal failure during safety suspension, but not lease expiry or loss during an active callback followed by attempted renewal and next-call suppression.",
+      "feedback_id": "fb_consistency_005",
+      "in_scope": true,
+      "invariant_violated": "acceptance_testability",
+      "issue_fingerprint": "4f556bfa808c85bd553153702620259742c945e022169a0f2d58e8e66f218735",
+      "issue_id": "iss_4f556bfa808c85bd",
+      "issue_type": "acceptance_coverage_gap",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Add an executable check in which an expiring lease becomes invalid during a slow active callback, renewal is rejected when the callback returns, no subsequent adapter call starts, terminal evidence remains bounded, ownership cleanup runs, and the process exits nonzero.",
+      "rubric_impact": "minor",
+      "severity_rationale": "This is a material failure case of the newly specified serialized-maintenance and expiring-lease boundary, but the normative behavior itself is otherwise stated."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-5.6-sol",
+    "name": "Whetstone Consistency Reviewer",
+    "version": "1.0.0"
+  },
+  "round_number": 1
+}

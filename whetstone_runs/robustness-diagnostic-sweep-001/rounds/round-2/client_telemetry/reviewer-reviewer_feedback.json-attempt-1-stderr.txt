@@ -1,0 +1,1982 @@
+2026-09-27T07:17:13.979427Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-09-27T07:17:13.979446Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+2026-09-27T07:17:14.008385Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.022759Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.032299Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.045823Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.055702Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.066443Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.077163Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+OpenAI Codex v0.158.0-alpha.2.1
+--------
+workdir: /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+model: gpt-5.6-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a0e1b9-a074-7eb1-afcd-b10844e026ba
+--------
+user
+You are the Whetstone reviewer.
+Review profile: determinism
+Phase: phase_1
+
+Return only a single JSON object. Do not return markdown, explanation, or fenced code.
+The top-level object MUST match reviewer_feedback.json and include:
+- round_number: 2
+- profile: determinism
+- reviewer: object with concrete name, version, and model strings
+- draft_hash: 71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731
+- feedback: array of feedback items, or [] if no issues are found
+
+Each feedback item MUST represent exactly one issue and include all required schema fields.
+Whetstone computes issue_id, issue_fingerprint, and normalized_severity from the feedback semantic fields before persistence.
+The reviewer should return schema-shaped placeholder values for issue_id and issue_fingerprint if required by the client.
+issue_id placeholders SHOULD match iss_[16 lowercase hex characters], for example iss_0123456789abcdef.
+issue_fingerprint placeholders SHOULD be exactly 64 lowercase hex characters.
+draft_hash MUST exactly equal the draft_hash value supplied above.
+Severity fields MUST use only blocker, major, minor, nit, or null. Do not use high, medium, low, none, n/a, or similar aliases.
+When naming an invariant_violated, prefer one controlled invariant_id from the baseline invariant vocabulary below. Use null when no invariant applies.
+Each feedback item MUST include exactly these base fields:
+- feedback_id
+- issue_id
+- issue_fingerprint
+- issue_type
+- affected_sections
+- baseline_severity
+- authority_impact
+- determinism_impact
+- rubric_impact
+- normalized_severity
+- invariant_violated
+- claim
+- evidence
+- recommended_change
+- in_scope
+- severity_rationale
+- oscillation_key
+
+Profile-specific review lens:
+Profile focus: hashing, replayability, idempotency
+Profile guidance: Emphasize behavior that must produce the same outcome across implementers and repeated runs: hashes, ordering, replay, retries, idempotency, stable identifiers, deduplication, and deterministic failure states.
+Apply baseline invariants for every review, but use this profile lens to decide what to emphasize.
+
+Controlled baseline invariant vocabulary:
+- authority_boundary: ownership, precedence, and mutation authority are explicit where behavior can diverge
+- deterministic_behavior: required behavior has deterministic inputs, ordering, decisions, and outputs
+- state_legality: stateful behavior defines legal states, transitions, terminal states, and invalid-transition handling
+- artifact_integrity: required artifacts have producer, consumer, identity, validation, mutation, and persistence semantics
+- failure_handling: required failure paths define reject, retry, halt, continue, preserve, report, or escalate behavior
+- replay_idempotency: replay, retry, deduplication, and idempotency behavior are explicit where required
+- scope_control: review pressure stays inside the configured workflow, rubric, profile, and approved scope contract
+- acceptance_testability: completion criteria are observable enough to test implementation readiness
+- rubric_alignment: the draft satisfies the active rubric profile and target phase/mode without hidden gaps
+- version_lineage: source, draft, dependency, and apply-back identity are hashable and auditable
+For Phase 1, set oscillation_key to null.
+
+Context files:
+- Read the files listed in this section before producing the JSON response.
+- Do not read any unlisted file.
+- When needed, use read-only client-native file access or read-only shell commands only for the listed context file paths.
+- Do not inspect unrelated repository files, use web search, or call tools for anything except reading listed context files.
+- Draft path: rounds/round-2/context/draft_before.md
+- Rubric path: rounds/round-2/context/rubric.md
+- Reference context [compatibility] (normative_compatibility): rounds/round-2/context/reference_compatibility.md
+- Reference context [operations] (explanatory_operations): rounds/round-2/context/reference_operations.md
+- Reference context [v1_capability] (frozen_compatibility_baseline): rounds/round-2/context/reference_v1_capability.json
+- Reference context [sweep_notes] (operator_review_scope): rounds/round-2/context/reference_sweep_notes.md
+Use the listed context files as authoritative input content.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (/Users/cwattles/.codex/config.toml): `sandbox_workspace_write.service_tier` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (/Users/cwattles/.codex/config.toml): `sandbox_workspace_write.service_tier` is ignored.
+2026-09-27T07:17:14.102214Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.124338Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.139428Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.152252Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.163943Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.173990Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.181155Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.188479Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.195424Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.202091Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.210937Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.219715Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.228358Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.236609Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.244042Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.253398Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back
+2026-09-27T07:17:14.728073Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-09-27T07:17:14.728083Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+codex
+{"round_number":2,"profile":"determinism","reviewer":{"name":"Codex Whetstone Determinism Reviewer","version":"1.0.0","model":"GPT-5"},"draft_hash":"71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731","feedback":[]}
+exec
+/bin/zsh -lc "sed -n '1,240p' /Users/Shared/CodexShared/skills/whetstone-runner/SKILL.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+---
+name: whetstone-runner
+description: Use when designing, running, or interpreting Whetstone spec-sharpening jobs, including preservation-enforced runs, audit-change, multi-document seed-spec bundles, intake, Phase 1, Phase 2, focused rechecks, strop/apply-back, decomposition, run roots, and Whetstone artifact review. Helps agents choose supported Whetstone workflows without inventing capabilities.
+metadata:
+  short-description: Operate Whetstone spec-sharpening jobs
+---
+
+# Whetstone Runner
+
+Use this skill when the user asks to run Whetstone, design a Whetstone job, interpret Whetstone artifacts, or decide whether a spec needs audit, intake, Phase 1, Phase 2, strop/apply-back, or decomposition.
+
+## Source Of Truth
+
+This skill is routing guidance, not law. When operating inside the Whetstone repo, trust the current repo docs and CLI over this skill:
+
+```bash
+PYTHONPATH=src python3 -m whetstone.cli --help
+PYTHONPATH=src python3 -m whetstone.cli <command> --help
+```
+
+Read `docs/OPERATOR_QUICKSTART.md` for current command details before proposing or running a nontrivial job.
+
+## Mode Selection
+
+- Use `audit-change` for a bounded reviewer-only check across one or more already-authored specs. It does not mutate specs and does not produce a convergence verdict.
+- Use a multi-document seed-spec audit when a project has several small authority docs and the first question is whether they describe one coherent implementable boundary.
+- Use `reviewer-smoke` for one-off reviewer output/plumbing checks.
+- Use `intake` / scope contracts for first-contact MVP jobs where scope pressure must be controlled.
+- Use Phase 1 when the user wants iterative Reviewer plus Editor sharpening of a draft.
+- Use Phase 2 only after Phase 1 is stable and the run is ready for a convergence declaration.
+- Use focused profile runs when one profile or issue cluster needs rechecking without restarting everything.
+- Use `strop` / apply-back review only after a converged run when deciding whether to replace the source spec with the run draft.
+- Use decomposition when a spec is too large or authority-dense and should become a governed spec family.
+- When monitoring a live Whetstone run, provide terse poll heartbeats and richer round-complete digests from persisted artifacts.
+
+## Preservation Enforcement
+
+When the user asks for Whetstone “with preservation enforcement,” route to the current-runtime `preservation-bridge-v1` workflow. Read `references/preservation.md` and the executing repository's `docs/PRESERVATION_ACTIVATION.md`. Prepare a fresh isolated root, exact inventory and a concrete allowed/frozen surface with approval grounded in the user's authorization. Set the published `preservation_bridge` config block and use the normal Phase 1/focused command; there is no preservation flag. Never silently fall back to legacy editing if the checkout cannot activate enforcement.
+
+After a proposal pauses for evidence, present its exact effects and correspondence for affirmative adoption within the operator's authorized scope. Requesting enforcement does not attest equivalence of an unseen rewrite. Acceptance is a local operation with no model calls; subsequent editing requires authorization bound to the current base. Preserve assessment-only intent and separate source apply-back approval.
+
+## Guardrails
+
+- Do not claim `audit-change` can declare convergence.
+- Do not treat audit findings as Phase 1 or Phase 2 scheduler state.
+- Do not start an Editor workflow for assessment-only requests.
+- Do not mutate source specs unless the user explicitly approves apply-back/strop or direct edits.
+- For live nested-client runs, include an explicit authorization block naming the files that may be sent to Codex or Claude before invoking the client.
+- Do not invent profile names, profile sets, terminal states, or artifacts. Check repo docs/CLI/config.
+- Do not call a run converged unless Whetstone artifacts say `CONVERGED`.
+- Do not assume a failed run is resumable. Check `status`, `run_state.json`, or terminal reports.
+- Do not use a strict/governance workflow for early ontology shaping unless the user explicitly asks for that pressure.
+
+## References
+
+Load only what you need:
+
+- `references/preservation.md` for opt-in setup, exact-effect review and guarded continuation.
+- `references/commands.md` for supported command surfaces and artifact meanings.
+- `references/run-patterns.md` for common job designs and prompt templates.
+- `references/artifact-map.md` for which artifacts answer which questions.
+- `references/status-reporting.md` for live-run heartbeat and round-complete digest guidance.
+
+exec
+/bin/zsh -lc "sed -n '1,260p' rounds/round-2/context/draft_before.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+# Runtime Contract
+
+This file is normative for `tickerd` runtime behavior.
+
+The robustness requirements clarified on 2026-09-26 are accepted implementation
+targets for the planned v2 capability, not a claim that version 0.2.0 or its v1
+descriptor implements them. Existing explicit v1 guarantees remain the baseline;
+the new configuration and lifecycle requirements apply to the planned revision.
+See the acceptance checks below and `specs/compatibility.md` for release requirements.
+
+For a v2 implementation, `contracts/tickerd.runtime-capabilities.v2.json` and its
+matching packaged copy will be the machine-readable authority. They must carry
+the inherited v1 guarantees listed in `specs/compatibility.md`, including the
+exact governed-operation vocabulary. References to v1 below identify inherited
+baseline guarantees, not permission to certify v2 behavior with a v1 descriptor.
+
+## Clock
+
+Runtime scheduling uses UTC wall-clock timestamps.
+
+Elapsed-time maintenance intervals and shutdown grace use a monotonic clock so
+wall-clock corrections cannot extend their deadlines. Published timestamps remain
+UTC wall-clock values.
+
+Each cycle records:
+
+- `scheduled_tick_ts`
+- `actual_start_ts`
+- `tick_drift_ms`
+
+## Tick Cadence
+
+The next scheduled cycle is computed from the cycle end time:
+
+```text
+next_tick = floor(now_ms / tick_interval_ms) * tick_interval_ms + tick_interval_ms
+```
+
+If a cycle overruns its interval, the daemon skips sleep and schedules the next future boundary. It must not run burst catch-up cycles for missed boundaries.
+
+## Reconcile Cadence
+
+Reconciliation uses collapsed boundary semantics:
+
+```text
+reconcile_boundary_ms = floor(now_ms / reconcile_interval_ms) * reconcile_interval_ms
+reconcile_due = reconcile_boundary_ms > last_reconcile_boundary_ms
+```
+
+At most one due reconcile cadence is represented per main loop iteration. Missed reconcile intervals collapse into the latest due boundary and must not be replayed as a burst.
+
+## Cycle Identity
+
+Each daemon run has one stable `trace_id`.
+
+Each cycle has:
+
+- `cycle_id = <trace_id>:<monotonic_sequence>`
+- `causation_id = ROOT:<cycle_id>`
+
+Startup events use:
+
+```text
+ROOT:STARTUP:<trace_id>
+```
+
+Shutdown events use:
+
+```text
+ROOT:SHUTDOWN:<trace_id>
+```
+
+## Runtime Modes
+
+`active` permits normal processing. The kernel calls the processor with `side_effects_allowed=True`.
+
+`observe_only` lets adapters inspect work without side effects. The kernel calls the processor with `side_effects_allowed=False`; adapters must honor that flag.
+
+`suspended` blocks work in the kernel before invoking the processor.
+
+## Health and Readiness
+
+Startup begins as `DOWN` and not ready. After startup validation, the kernel is ready and `DEGRADED`. The first successful full cycle transitions health to `UP`.
+
+Every subsequent successful full cycle also restores `UP` and clears the last
+failure reason. A failed cycle, including an exception from mode reading, work
+discovery, processing, or reconciliation, transitions health to `DEGRADED` and
+records the failure. Readiness remains true while recoverable failures are below
+the fatal threshold. Success resets the consecutive-failure count.
+
+Shutdown, fatal threshold, ownership failure, ordinary sink failure, and safety
+stop transition health to `DOWN` and not ready. An interrupted, incomplete cycle
+must not be recorded as a successful cycle. Actual state/readiness changes retain
+event evidence, subject to the bounded reporting rules when a sink is unavailable.
+
+A health snapshot contains:
+
+- state
+- readiness
+- snapshot timestamp
+- max health age
+- health fail mode
+- last successful cycle
+- last failure reason
+
+Freshness evaluation is strict or non-strict:
+
+- strict stale snapshots become `DOWN`
+- non-strict stale snapshots become `DEGRADED`
+
+Snapshots use their publication-attempt time, not the start time of a completed
+cycle. Periodic publication repeats the latest established state; it must not
+invent a successful cycle or clear a failure. `max_health_age_ms` measures snapshot
+freshness, not time since the last successful cycle.
+
+`health_emit_interval_ms` governs periodic publication in addition to immediate
+publication at startup, cycle completion, failure, state/readiness transition, and
+shutdown. Coincident triggers may share one write. Safety-stop suspension is an
+exception: its terminal health snapshot is attempted once and is not republished.
+
+## Event Emission
+
+The durable event stream is for operator evidence, not a heartbeat counter.
+
+The default `event_summary_mode` is `meaningful`. In this mode, the kernel suppresses only `cycle_summary` records for successful, non-reconcile cycles that scan no work and produce no processed, blocked, or failed item counts.
+
+`event_summary_mode=verbose` preserves per-cycle `cycle_summary` emission for tests, debugging, and short-lived diagnostics.
+
+The kernel must never suppress:
+
+- startup events
+- shutdown events
+- health/readiness transitions
+- reconcile cycle summaries
+- summaries with scanned, processed, blocked, or failed work
+- worker or adapter failure events
+- fatal runner events
+- configuration, preflight, and ownership failure records
+- event-sink write failures, which must propagate through the sink failure path and must not be converted into suppressed or no-op events
+
+Event filtering must not change cycle execution, scheduling cadence, reconciliation decisions, work processing, retry behavior, health/readiness calculations, or failure propagation.
+
+Durable file event sinks must be configured with a bounded retention policy. Semantic filtering and operational rotation are complementary controls.
+
+## Durable File Event Storage
+
+The general `JsonlFileEventSink` construction may be used for short-lived development streams, including explicitly unbounded debug streams.
+
+Any runtime capability that claims bounded durable file storage must provide a supported construction path that requires:
+
+- positive maximum bytes
+- positive backup count
+- deterministic rotation order
+- explicit behavior for a single event record larger than the configured byte budget
+
+Both v1 and the planned v2 require an oversized individual event record to fail
+closed before writing a partial or unbounded record. That failure follows the
+event-sink write failure path and must not recursively emit additional records
+through the failed sink.
+
+## Ordinary Sink Failures
+
+Outside safety-stop reporting, an event- or health-sink exception is an immediate
+terminal infrastructure failure, not a recoverable adapter failure counted toward
+`max_consecutive_fatal_cycles`. This includes serialization, oversized-record,
+startup, cycle, and shutdown write failures. No further adapter operation may start.
+
+The runner marks its internal health `DOWN` and not ready and exits nonzero after
+cleanup. It must not retry or emit another diagnostic through a sink that has
+already failed during this termination path. It may attempt one terminal write to
+each independent sink that has not failed, then at most one bounded stderr
+diagnostic if terminal event evidence could not be written. The triggering failed
+write counts as the attempt for that sink. A failure of an independent sink must
+not prevent the remaining independent cleanup actions.
+
+Terminal diagnostics identify the initiating failure and any reporting failures.
+Stderr failure causes no further reporting. Publication is best effort: if the
+health sink fails, its persisted snapshot may remain unchanged until consumers
+reject it as stale. The runner must not claim that terminal health was persisted.
+
+Safety-stop reporting retains the separate rules below, including retaining
+ownership for `suspend` even when terminal reporting fails.
+
+## Terminal Reporting Order
+
+For requested shutdown, fatal-threshold termination, infrastructure termination,
+and safety stops, use this sequence:
+
+1. Set internal health to `DOWN` and not ready, and collect the initiating cause,
+   completed-call result, pending shutdown, and any known failures.
+2. Attempt the terminal health write first, unless that sink has already failed
+   or its terminal attempt has already been consumed. Record any health-write
+   failure before constructing the event diagnostic.
+3. Construct and attempt the event diagnostic with the known health-write result,
+   unless its sink has already failed or its terminal attempt has been consumed.
+4. If terminal event evidence could not be written, attempt stderr at most once,
+   including known health- and event-sink failure codes. End reporting if stderr
+   fails. Do not retry any failed sink.
+
+After each reporting failure, reapply shutdown precedence before constructing
+subsequent evidence. An ordinary sink failure during timely requested shutdown
+changes its outcome to nonzero termination. Therefore, ordinary shutdown that
+reaches stderr uses `runtime_stop` / `terminate_nonzero`; successful ordinary
+shutdown with written event evidence has no stderr fallback. Safety-stop reporting
+retains its exception: reporting failures do not change the selected safety action
+encoded by `safety_stop`. No additional compact outcome or larger byte budget is
+required for requested shutdown.
+
+The write that triggers termination consumes that sink's attempt; it is not
+repeated by this sequence. For an initiating event failure, skip the event retry
+but still attempt health before stderr. Reporting must describe failures known at
+construction time, not predict later failures. Cleanup failures discovered after
+reporting may change the final exit result; they do not reset reporting budgets
+or require rewriting already-published evidence. Acquisition failure must still
+respect the prohibition on overwriting another owner's health surface.
+
+## Safety Gate
+
+The safety gate is a service-agnostic pre-cycle boundary. Consumers provide the safety condition and reason facts; Tickerd owns the generic lifecycle mechanics.
+
+If no safety gate is configured, the explicit default outcome is `allow`.
+
+Each foreground cycle must evaluate the safety gate before any governed adapter
+operation. V2 inherits v1's exhaustive governed adapter operation vocabulary:
+
+- `list_work_items`
+- `reconcile`
+- `process_work_item`
+- `processor_invocation`
+- `external_side_effect_permission`
+
+The descriptor for the implementation's advertised capability is the source of
+truth for this token vocabulary; the future v2 descriptor must reproduce these
+tokens and their exhaustiveness explicitly. Prose labels such as work discovery,
+reconciliation, work processing, processor invocation, and side-effect permission
+are aliases for those exact tokens. Consumers may perform their own safety
+measurement before calling Tickerd; Tickerd does not inspect consumer storage,
+ledger, provider, or domain state.
+
+Safety-gate outcomes are:
+
+- `allow` — continue the cycle normally
+- `suspend` — transition health to `DOWN` and not ready, emit terminal evidence, perform no governed adapter operation, and wait for shutdown while retaining ownership; an already-pending shutdown follows the precedence rules below
+- `terminate_nonzero` — transition health to `DOWN` and not ready, emit terminal evidence, release ownership, and exit nonzero
+
+A safety-gate exception fails closed as `terminate_nonzero`.
+
+Gate-result validation is part of guarded evaluation. A missing or malformed
+decision or unsupported action also fails closed as `terminate_nonzero`, with a
+runtime-owned diagnostic reason, before any governed adapter operation.
+
+Safety stop is distinct from runtime mode `suspended`. Runtime mode `suspended`
+remains an ordinary mode that blocks processing inside a running cycle. Safety-stop
+`suspend` is terminal for cycle execution and must not busy-loop or emit per-tick
+idle records. It does not prevent shutdown handling or ownership maintenance.
+
+Safety terminal evidence must include:
+
+- event name
+- safety outcome
+
+exec
+/bin/zsh -lc "sed -n '1,260p' rounds/round-2/context/rubric.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+# Whetstone Standard Rubric
+
+Aligned with: Convergence Rubric v6
+Profile version: standard-v1
+Intended use: This profile is for production-ready technical specifications that need to be buildable, deterministic, internally consistent, and operable without requiring governance-grade final convergence evidence. It is intended to catch blockers and major ambiguities that would cause implementation failure, divergent behavior, invalid artifacts, or unclear handoff between systems, roles, states, and failure paths.
+Strictness level: medium
+Target fit: final/strict
+
+## Derivation Note
+
+This is an intentionally relaxed Whetstone profile aligned with Convergence Rubric v6. It is not a full governance-v6 substitute and was not mechanically generated from the v6 text.
+
+Preserves v6 concerns for deterministic implementation, explicit data contracts, legal state transitions, failure handling, replay/idempotency, artifact integrity, structural linting, coupling checks, and conservative severity classification.
+
+Relaxes v6 requirements for mandatory Convergence Declaration hard-blocking, exhaustive project-specific coupling declarations, independent scoring proof, Tier 5 mode ceremony, and full final convergence proof where the remaining gap does not affect production implementation correctness.
+
+## 1. Purpose
+
+The standard-v1 rubric evaluates whether a technical specification is ready for normal production implementation.
+
+A passing specification must let an implementer build the intended system without guessing about required behavior, authoritative sources, data shapes, state legality, ordering, replay behavior, failure handling, or acceptance criteria.
+
+This rubric is stricter than MVP readiness and exploratory review, but less strict than governance-v6. It focuses on correctness, determinism, consistency, and operability over audit ceremony.
+
+## 2. Applicability
+
+Use standard-v1 when the target output is a production-ready technical spec for a system, workflow, protocol, service, adapter, orchestrator, data pipeline, or artifact-producing process.
+
+The recommended target is `target_phase: final` and `target_mode: strict`.
+
+A lightweight convergence declaration SHOULD be present and SHOULD identify:
+
+- authoritative input documents or artifacts
+- rubric profile and target phase/mode
+- known cross-section or cross-system couplings
+- critical dimensions that must be deterministic for implementation
+
+Missing declaration metadata is not automatically blocking under standard-v1. It becomes blocking only when the reviewer cannot determine the authoritative scope, target behavior, or source of truth from the spec itself.
+
+## 3. Blocking Criteria
+
+A finding MUST be classified as blocking when it prevents deterministic production implementation of target-scope behavior.
+
+Block when any of the following are true:
+
+- The spec lacks an authoritative source of truth for required behavior, required artifacts, required data, or ownership of a decision.
+- Two or more sections define conflicting field names, types, enum values, nullability, requiredness, identifiers, artifact paths, or lifecycle meanings for the same target-scope concept.
+- A required interface, schema, config surface, artifact, API, or pseudocode block omits fields, types, enum definitions, key definitions, validation rules, or error responses needed to implement it.
+- A lifecycle-bearing component lacks required states, legal transitions, terminal states, invalid-transition behavior, or ownership of state mutation.
+- A required decision rule depends on unbounded reviewer, operator, model, or system discretion, including phrases such as system decides, best effort, if needed, or eventually, when no deterministic fallback rule is provided.
+- Time, ordering, idempotency, replay, or deduplication behavior is required by the system but undefined or internally contradictory.
+- Failure handling is missing for a required path where the implementation must know whether to retry, halt, escalate, emit an artifact, preserve state, or continue.
+- Required artifacts lack producer, consumer, path or identity, validation rule, mutation rule, or persistence semantics needed to preserve artifact integrity.
+- Acceptance criteria are absent for a required workflow, deliverable, or externally visible behavior such that implementation completion cannot be tested.
+- Authority boundaries are ambiguous where multiple roles, systems, clients, services, or artifacts can mutate the same state, decide the same outcome, or override each other.
+- Baseline coupling failure would cause divergent implementation behavior across terminology/data contracts, state/lifecycle, decision/failure handling, time/ordering, or idempotency/replay.
+- A claimed final/strict result depends on unresolved blocker-level ambiguity, contradictory source material, or unverifiable artifact identity.
+
+## 4. Major Issue Criteria
+
+A finding SHOULD be classified as major when it creates significant implementation risk but does not fully prevent a reasonable implementation path.
+
+Classify as major when any of the following are true:
+
+- A required behavior is defined, but validation evidence, examples, acceptance tests, or boundary cases are incomplete.
+- A data contract is mostly defined, but secondary fields, optionality, examples, or validation details are incomplete enough to risk rework.
+- A state model exists, but non-core transitions, recovery paths, or edge states are underspecified.
+- Failure handling exists for the main path, but secondary errors, malformed input, timeout, retry, partial write, or artifact validation paths are incomplete.
+- Coupled sections are directionally consistent but use different terminology, names, ordering assumptions, or lifecycle framing that could cause implementation drift.
+- Project-specific couplings are not declared, but the reviewer can infer them and identify reviewable risk.
+- Prose uses weak normative terms such as should or unqualified may in target-scope requirements, but surrounding text still makes the likely implementation clear.
+- Acceptance criteria exist but are not computable, not tied to artifacts or behavior, or omit important negative cases.
+- Replay, idempotency, ordering, or deduplication is defined for the normal path but not for retries, restarts, duplicate input, or partially completed work.
+- Operational behavior is present but incomplete for observability, validation failure, operator intervention, or terminal reporting.
+- Tier 5 scale or evolution concerns are relevant because the system accepts external input or is distributed, but the missing details affect robustness rather than core correctness.
+
+## 5. Minor Issue Criteria
+
+A finding MAY be classified as minor when it does not affect implementation correctness, deterministic behavior, artifact integrity, or acceptance testing.
+
+Classify as minor when any of the following are true:
+
+- Wording is inconsistent but the referenced concept is still uniquely identifiable.
+- A section would benefit from clearer examples, labels, or ordering, but required behavior is already explicit.
+- Non-normative prose contains weak terms such as should or may without changing implementation obligations.
+- Traceability, declaration metadata, or coupling documentation is incomplete but the implementation-relevant source of truth is still clear.
+- A non-core operational detail is missing and can be safely deferred without changing interfaces, states, artifacts, or failure behavior.
+- Formatting, naming style, or document organization makes review harder but does not create ambiguity in required behavior.
+
+## 6. Non-Goals / Intentionally Relaxed Checks
+
+standard-v1 does not require full governance-v6 ceremony.
+
+The following are intentionally relaxed:
+
+- A missing formal Convergence Declaration is not an automatic hard block if scope, authority, target phase/mode, and critical behavior are otherwise clear.
+- Independent scoring or peer-verification evidence is recommended but not required for every section.
+- All project-specific couplings do not need to be exhaustively declared before review, but baseline couplings must still be evaluated where relevant.
+- Final convergence proof does not require every Tier 1 dimension to be scored 3 if the remaining issue is minor and does not affect implementation correctness.
+- Tier 5 Entry Mode does not need to be formally declared unless scale, distributed execution, or external input materially affects target-scope correctness.
+- Cosmetic wording drift, non-authoritative examples, and documentation polish should not block convergence.
+- Exhaustive edge-case enumeration is not required when the spec defines deterministic defaults, failure behavior, and acceptance criteria for the target scope.
+
+## 7. Reviewer Instructions
+
+Review in this order:
+
+1. Identify the authoritative spec scope, target phase/mode, required artifacts, and target-scope workflows.
+2. Apply prose lint to requirement-bearing text. Flag system decides, best effort, if needed, eventually, weak should, and unqualified may when they control implementation behavior.
+3. Apply structural lint to schemas, APIs, config, artifacts, and pseudocode. Check for undefined enums, missing field types, required/nullable mismatch, missing errors, undefined identifiers, and inconsistent keys.
+4. Evaluate baseline couplings:
+   - Terminology <-> Data Contracts
+   - State Model <-> Lifecycle
+   - Decision Rules <-> Failure Handling
+   - Time Semantics <-> Ordering
+   - Idempotency <-> Replay
+5. Evaluate any declared or clearly implied project-specific couplings that affect target-scope implementation.
+6. Classify findings as blocker, major, or minor using observable evidence from the spec.
+7. Prefer one root-cause finding when a single ambiguity causes multiple downstream issues.
+8. Distinguish behavior-affecting drift from cosmetic or editorial drift.
+9. For each blocker or major, identify the affected section, the missing or conflicting requirement, and the minimum correction needed to make the spec buildable.
+
+When using numeric scoring, use the v6 scale:
+
+- 0 = missing
+- 1 = acknowledged but undefined
+- 2 = defined but not validated
+- 3 = explicit and validated
+
+Under standard-v1, scores are guidance for severity. A 0 or 1 in target-scope determinism, enforceability, state legality, artifact integrity, or failure handling usually indicates a blocker. A 2 in a critical target-scope area usually indicates a major unless the missing validation would directly prevent implementation.
+
+## 8. Convergence Interpretation
+
+A specification converges under standard-v1 when all of the following are true:
+
+- No unresolved blocker findings remain.
+- No unresolved major findings remain for target-scope production behavior.
+- Required data contracts, state transitions, decision rules, failure paths, artifacts, replay/idempotency behavior, and acceptance criteria are defined well enough for implementation without guessing.
+- Baseline couplings are internally consistent for all target-scope behavior.
+- Any remaining issues are minor, explicitly non-blocking, and do not change implementation behavior, artifact integrity, state legality, or acceptance outcomes.
+
+standard-v1 convergence means the spec is ready for normal production implementation. It does not mean the spec has satisfied governance-v6 final convergence, exhaustive traceability, formal audit proof, or every optional scale/evolution check.
+
+exec
+/bin/zsh -lc "sed -n '1,260p' rounds/round-2/context/reference_compatibility.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+# Compatibility Contract
+
+This file is normative for cross-repository Tickerd adoption promises.
+
+## Capability Identity
+
+Tickerd exposes runtime capabilities through stable, case-sensitive capability identifiers.
+
+The initial capability identity is:
+
+```text
+tickerd.runtime-capabilities.v1
+```
+
+Consumers must exact-match capability identifiers. A compatible implementation may expose additional metadata, but it must not reinterpret an existing capability identity. Any incompatible semantic change requires a new capability identity.
+
+## Machine-Readable Authority
+
+The machine-readable contract for `tickerd.runtime-capabilities.v1` is:
+
+```text
+contracts/tickerd.runtime-capabilities.v1.json
+```
+
+The public Python API must expose the same capability identity and descriptor content in deterministic order so consumers can compare the installed package against their required capability.
+
+## Capability Scope
+
+`tickerd.runtime-capabilities.v1` covers Tickerd-owned runtime behavior only:
+
+- meaningful versus verbose event-summary emission
+- bounded durable event-file storage
+- active, observe-only, and suspended runtime modes
+- tick cadence and no burst catch-up
+- collapsed reconciliation cadence
+- health and readiness transitions
+- singleton ownership and heartbeat semantics
+- failure propagation and fatal-threshold behavior
+- generic pre-cycle safety-stop mechanics
+
+The capability does not cover consumer domain behavior, service-specific storage measurement, domain reason codes, ledger state, work eligibility, retry semantics, reconciliation meaning, notification semantics, provider behavior, or external side-effect policy.
+
+## Consumer Boundary
+
+Consumers own their unsafe-condition definition and reason facts. Tickerd owns only the generic pre-cycle gate lifecycle:
+
+- evaluate before any governed adapter operation in the descriptor token vocabulary: `list_work_items`, `reconcile`, `process_work_item`, `processor_invocation`, or `external_side_effect_permission`
+- fail closed when gate evaluation raises
+- transition health to `DOWN` and not ready for stop outcomes
+- emit bounded terminal evidence
+- release ownership on nonzero termination
+- avoid per-tick durable idle output while suspended by a safety stop
+
+Existing consumers that do not configure a safety gate use an explicit safe default equivalent to `allow`.
+
+## Robustness Revision (Accepted, Pending Implementation)
+
+The 2026-09-26 additions to `specs/runtime-contract.md` define the next runtime
+target. Version 0.2.0 and the installed v1 descriptor do not attest that these
+additions are implemented. Documentation must preserve this distinction until
+the acceptance checks pass.
+
+The compatibility classification is:
+
+| Change | Compatibility treatment |
+| --- | --- |
+| Restore health after recovery; degrade health on adapter exceptions | Correct existing health behavior; retain first-success and readiness semantics. |
+| Avoid writing again through a failed event sink; clean up partial lock acquisition | Enforce existing failure-propagation and ownership guarantees. |
+| Normalize terminal facts and enforce the final encoded stderr limit | Enforce bounded terminal evidence; do not change a valid safety-stop action. |
+| Validate stderr budgets against the mandatory 179-byte compact record and reason budgets against a two-byte empty string/object | Reject only budgets unable to guarantee the specified JSON evidence; preserve viable sub-512-byte budgets. This still tightens previously accepted positive-only configuration. |
+| Define ordinary sink failures as immediately terminal | Make infrastructure failure policy explicit; consumers must not rely on adapter retry thresholds for sink recovery. |
+| Interrupt waiting, stop between adapter calls, and define cooperative shutdown grace | Establish observable partial-cycle and shutdown behavior that requires consumer migration checks. |
+| Activate maintenance intervals and use publication-time health timestamps | Establish write frequency and freshness semantics; preserve serialized callbacks and document synchronous-call limits. |
+
+Ship the combined revision under the new capability identity
+`tickerd.runtime-capabilities.v2`. This identity is reserved by this specification;
+it is not yet exposed or accepted by the Python API. Corrective subsets may be
+released under v1 only if they preserve v1's accepted configurations and public
+semantics. Do not relabel the existing v1 descriptor or silently add these new
+requirements to its machine-readable claims.
+
+V2 is the authority for its own implementation. Its future root descriptor at
+`contracts/tickerd.runtime-capabilities.v2.json` and matching packaged copy must
+explicitly include these inherited v1 guarantees:
+
+- Event-summary filtering and bounded durable storage, including positive
+  retention limits, deterministic rotation, and fail-closed oversized records.
+- Runtime-mode semantics, cycle identity, tick cadence without burst catch-up,
+  and collapsed reconciliation cadence.
+- Startup/first-success readiness and health, consecutive adapter-failure
+  thresholds, singleton acquisition, ownership maintenance, and cleanup.
+- The default-allow safety gate, three safety outcomes, failed evaluation closing
+  to nonzero termination, and the exact exhaustive governed-operation tokens:
+  `list_work_items`, `reconcile`, `process_work_item`, `processor_invocation`,
+  `external_side_effect_permission`.
+- At most one health attempt, one event attempt, and one stderr fallback during
+  safety reporting, with no recursive failure emission or per-tick idle evidence
+  during safety suspension.
+
+The v2 descriptor must additionally state the revised health recovery, reporting
+order/encoding, shutdown precedence, ordinary infrastructure-failure policy, and
+maintenance timing rules. It must not delegate its token authority or certification
+to the frozen v1 descriptor. Inheritance of individual guarantees does not make
+the complete capability identities interchangeable. The combined v2 decision
+covers configuration validation, partial-cycle shutdown, and explicit failure and
+maintenance semantics; it does not depend on the discarded 512-byte cutoff.
+
+Before advertising v2, implementation work must:
+
+- Add matching root and packaged v2 descriptors with the inherited guarantees
+  and revised claims above; verify their operation vocabulary against frozen v1.
+- Update the public capability API and contract tests together. Exact matching
+  must never treat v1 and v2 as interchangeable; exposing v1 alongside v2 requires
+  a separately supported behavior path that still meets the v1 contract.
+- Pass the robustness acceptance checks and adapter conformance tests, including
+  configuration migration, partial-cycle handling, and callback latency limits.
+- Document the minimum reporting budgets, cooperative grace semantics, changed
+  maintenance write frequency, and immediate ordinary sink-failure termination.
+
+This specification-only revision leaves the installed capability identity,
+machine-readable descriptors, Python protocols, and executable behavior unchanged.
+
+## Compatibility Tests
+
+Compatibility requires executable tests proving:
+
+- the exact capability identity and descriptor are public and deterministic
+- the descriptor claims match implemented behavior
+- unsupported or incompatible capability identities do not pass exact-match checks
+- the no-gate default preserves existing adapter conformance
+- a v2 release names its own root and packaged descriptor as authority, reproduces
+  the inherited operation tokens and guarantees, and separately tests the revised
+  claims; passing v2 checks must not silently satisfy a v1 exact-match request
+
+exec
+/bin/zsh -lc "sed -n '1,260p' rounds/round-2/context/reference_sweep_notes.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+# Tickerd Pre-Implementation Diagnostic Sweep
+
+## Purpose and Boundary
+
+Assess implementation readiness of the complete revised runtime specification
+with its compatibility contract and operations guidance. Run the standard
+`stateful_system` profiles once each: `structural_integrity`, `determinism`, and
+`operability`. This is a reviewer-only diagnostic sweep, not an Editor workflow,
+Phase 1 stabilization loop, or convergence declaration.
+
+The latest targeted consistency audit passed. That outcome does not establish
+full readiness; inspect the current specification independently under each lens.
+Do not read prior audit reports or other repository contents outside this packet.
+
+## Authority and Review Inputs
+
+- `spec.md` is an exact copy of `inputs/specs/runtime-contract.md`, the normative
+  runtime target under review. It is not an editable working draft for this job.
+- `inputs/specs/compatibility.md` is normative for capability identity, inherited
+  guarantees, descriptor authority, and migration requirements.
+- `inputs/docs/operations.md` is explanatory guidance; report contradictions with
+  normative requirements, but do not treat the guide as overriding them.
+- `inputs/contracts/tickerd.runtime-capabilities.v1.json` is the frozen current
+  capability baseline. It does not certify the pending v2 implementation.
+- This notes file sets review scope only and adds no runtime requirements.
+
+All four source snapshots match the packet from the passing bounded re-audit.
+Their source paths and hashes are recorded in `staging.json`. The references are
+supplied through Whetstone's supported `reference_context` mechanism.
+
+## Review Questions
+
+For structural integrity, check whether ownership, normative authority, public
+boundaries, capability inheritance, and acceptance criteria form one coherent
+implementation target. Identify material omissions or conflicts that would force
+implementers to invent public semantics.
+
+For determinism, check state transitions, cycle classification, shutdown/failure
+precedence, safety decisions, bounded terminal reporting, compact encoding, timing,
+and cleanup. Follow reachable combinations through the existing rules rather than
+assuming every imaginable combination is reachable.
+
+For operability, check startup, health/freshness, singleton acquisition and renewal,
+shutdown and grace, synchronous callback delays, sink/storage failures, safety
+suspension, diagnostics, and supervision boundaries. Separate achievable runtime
+guarantees from requirements delegated to adapters, backends, and supervisors.
+
+Report concrete implementation blockers, material ambiguous behavior, and missing
+acceptance cases within these surfaces. Cite the source section and recommend the
+smallest correction. Cross-reference other supplied documents where relevant.
+Mark unrelated suggestions out of scope rather than expanding the runtime.
+
+## Explicit Limits
+
+- The implementation remains version 0.2.0; v2 requirements are pending. Do not
+  report their unimplemented status as a specification defect.
+- Tickerd remains a small synchronous service-agnostic runtime. Domain behavior,
+  storage schemas, provider policies, idempotency, and callback timeouts stay with
+  adapters/backends. Do not introduce background concurrency or a new scheduler.
+- No source edits, code changes, commits, releases, Editor calls, automatic
+  follow-up sweeps, Phase 1/2 loops, or apply-back.
+- Review all three profiles even if an earlier profile has semantic findings;
+  allow Whetstone to halt if infrastructure/validation fails beyond its retry bound.
+- Recommendations in the sweep report are advisory. They do not authorize another
+  workflow or mean the spec is converged.
+
+## Model, Time, and Invocation Bounds
+
+- Reviewer: OpenAI Codex `gpt-5.6-sol`, medium reasoning as set by the current
+  Whetstone Codex client, bundled CLI 0.158.0-alpha.2.1.
+- Three profile passes, sequential, with a 360-second timeout per client invocation.
+- Whetstone's built-in retry allows one extra attempt per profile after a
+  non-timeout client or artifact-validation error. Thus there are normally three
+  reviewer invocations and at most six. Timeouts stop the sweep rather than retry.
+- Maximum configured client wait is 2,160 seconds across six attempts, excluding
+  process startup and orchestration. No external retry is staged.
+- Read-only reviewer sandbox and disabled web search are enforced by Whetstone.
+- The Editor configuration is unused and points to `/usr/bin/false` so an
+  accidental Editor invocation cannot perform an edit.
+
+## Staging and Payload Authorization
+
+The user's current instruction authorizes staging only. This packet has not been
+sent to a live reviewer. When execution is requested, the payload is the exact
+`spec.md` and four reference files listed in `orchestrator_config.yaml`, including
+this notes file, plus Whetstone's built-in profile/invariant instructions and
+output schema. The current implementation also supplies the built-in `standard-v1`
+rubric as context even with convergence disabled; its staged preview is
+`prepared/standard-v1-rubric.md`. This does not authorize Phase 2 or convergence
+scoring. Per-round context copies contain the same material. Retry prompts may
+include validation errors from the previous attempt.
+
+The destination is OpenAI Codex. Do not send unlisted source files. Use the required
+execution escalation for nested-client session access when authorized to launch.
+
+## Expected Output
+
+- `rounds/profile_sweep_report.md` and `.json`.
+- Three `rounds/round-N/reviewer_feedback.json` files on successful completion.
+- Per-profile severity counts, actionable findings, source references, and an
+  advisory next-step recommendation. No convergence verdict or source mutation.
+
+The launch script checks frozen hashes and refuses to reuse an existing rounds
+directory. `preflight.json` records local-only configuration and packet checks.
+
+exec
+/bin/zsh -lc "sed -n '1,260p' rounds/round-2/context/reference_operations.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+# Operations
+
+## Foreground Runner
+
+Use `ForegroundRunner` for a foreground daemon process supervised by systemd, launchd, Docker, or a local terminal.
+
+The runner wires:
+
+- singleton ownership
+- startup health
+- tick loop
+- owner heartbeat
+- per-cycle health updates
+- signal handling
+- graceful shutdown
+- fatal threshold exit
+
+## Planned Robustness Revision
+
+The accepted runtime changes in [the runtime contract](../specs/runtime-contract.md)
+are pending implementation. Version 0.2.0 still has the reviewed shutdown, health,
+sink-failure, and maintenance gaps; the installed v1 capability does not certify
+the new behavior. The combined revision will use a new v2 capability as described
+in [the compatibility contract](../specs/compatibility.md).
+
+Plan adoption around these decisions:
+
+- Successful recovery restores `UP`; recoverable adapter failures yield
+  `DEGRADED` with readiness retained until terminal shutdown.
+- Ordinary event or health sink failures terminate immediately with a nonzero
+  result. The adapter fatal threshold does not provide sink retries.
+- Shutdown wakes idle waiting and stops further adapter calls. The current
+  synchronous call may finish; adapters must tolerate a partially completed cycle.
+  `shutdown_grace_ms` is a cooperative budget, and the process supervisor supplies
+  any hard stop. Give the supervisor sufficient time for bounded call completion
+  and cleanup, and configure adapter I/O timeouts accordingly.
+- A gate decision returned with shutdown pending is recorded before cleanup;
+  a new suspension does not delay that shutdown. Safety termination, fatal
+  threshold, grace expiry, and infrastructure failure cause nonzero exit under
+  the runtime precedence table. A recoverable adapter failure below threshold
+  is still recorded but permits timely requested shutdown to exit zero.
+- Heartbeat and health intervals will be serviced independently of tick waiting,
+  with no new concurrent callback requirement. Long synchronous calls can still
+  delay maintenance. Choose callback timeouts and expiry margins together; a
+  stalled call cannot be made safe for an expiring lease by a short heartbeat
+  setting alone. In 0.2.0 these two interval settings are not honored.
+- Completed-cycle health uses publication time. Snapshot freshness indicates
+  recent reporting, not recent successful work; inspect the last successful cycle
+  and failure state for work health.
+- Terminal reporting attempts health first, then constructs the event with any
+  health-write failure, and falls back to stderr only when event evidence cannot
+  be written. Failed sinks are not retried. Stderr failure ends reporting only;
+  safety suspension retains ownership and maintains its heartbeat until shutdown
+  or ownership failure.
+- The mandatory compact stderr record requires at most 179 bytes including its
+  newline, so the revision accepts budgets of 179 bytes or more, including 300.
+  The earlier proposed 512-byte floor is removed. Oversized consumer details are
+  omitted with a truncation indicator; the compact record identifies the safety
+  action but may omit the final shutdown reason. See the runtime contract for the
+  exact encoding and full evidence rules.
+
+Do not enable dependencies on these guarantees until implementation, regression
+checks, and the v2 capability descriptor are released together.
+
+## Events
+
+Use `JsonLineEventSink` for stdout JSONL or `JsonlFileEventSink` for a file. Event records include stable cycle identity where applicable.
+
+`TickerdConfig.event_summary_mode` controls `cycle_summary` volume:
+
+- `meaningful` is the production default and suppresses only successful, idle, non-reconcile summaries.
+- `verbose` emits every cycle summary for test/debug runs.
+
+For file-backed events, configure an upper bound:
+
+```python
+from tickerd.events import JsonlFileEventSink
+
+events = JsonlFileEventSink(
+    "/var/lib/example/worker/events.jsonl",
+    max_bytes=config.event_log_max_bytes,
+    backup_count=config.event_log_backup_count,
+)
+```
+
+For capability-conforming durable file storage, prefer:
+
+```python
+events = JsonlFileEventSink.bounded(
+    "/var/lib/example/worker/events.jsonl",
+    max_bytes=config.event_log_max_bytes,
+    backup_count=config.event_log_backup_count,
+)
+```
+
+The default config values retain the active file plus five backups of 10 MiB each. Services may choose stricter limits, but production must not leave durable JSONL unbounded.
+
+Oversized individual records fail closed before a partial or unbounded record is written.
+
+## Safety Stops
+
+Use a safety gate when a service needs to stop before discovery, reconciliation, processing, or side effects. Tickerd supports `allow`, `suspend`, and `terminate_nonzero`.
+
+Safety-stop reporting is bounded: one health write, one event write, and at most one stderr fallback when the event sink is unavailable.
+
+## Health
+
+Use `JsonFileHealthSink` when operations need a simple file health surface.
+
+Health readiness means the daemon passed startup validation and can run. It does not mean the service is fully healthy; the first successful full cycle moves health to `UP`.
+
+## Singleton Lock
+
+`FileLockBackend` is a local Unix file lock with owner metadata. Services with stronger persistence requirements can implement `LockBackend` using their own database or lease service.
+
+## Systemd
+
+See `examples/systemd/tickerd-minimal-worker.service`.
+
+See `examples/systemd/tickerd-events.logrotate` for a deployable rotation template when a service keeps JSONL event files under `/var/lib`.
+
+Each Cortext service should install its own service unit and environment file. Do not run multiple service adapters inside one shared `tickerd` process.
+
+## Foreman
+
+Foreman should consume `tickerd` as a separate Foreman-specific daemon process with Foreman-owned config, health, events, and singleton ownership. Use a service prefix such as `FOREMAN_` when loading environment-backed config.
+
+exec
+/bin/zsh -lc "sed -n '1,260p' rounds/round-2/context/reference_v1_capability.json" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+{
+  "capability_id": "tickerd.runtime-capabilities.v1",
+  "schema_version": "tickerd.capability-descriptor.v1",
+  "case_sensitive": true,
+  "incompatible_change_requires_new_capability_id": true,
+  "public_python_api": {
+    "module": "tickerd.capabilities",
+    "identity_name": "RUNTIME_CAPABILITY_ID",
+    "descriptor_name": "RUNTIME_CAPABILITY_DESCRIPTOR",
+    "required_identity_function": "require_runtime_capability"
+  },
+  "claims": [
+    {
+      "id": "bounded_durable_event_file_storage",
+      "summary": "A supported durable JSONL file sink construction requires positive max_bytes, positive backup_count, deterministic rotation, and fail-closed oversized-record behavior."
+    },
+    {
+      "id": "collapsed_reconciliation_cadence",
+      "summary": "At most one due reconcile cadence is represented per main loop iteration; missed intervals collapse and are not replayed as a burst."
+    },
+    {
+      "id": "failure_propagation_and_fatal_threshold",
+      "summary": "Worker or adapter failures remain visible, event-sink write failures propagate through the sink failure path, and consecutive fatal cycles stop at the configured threshold."
+    },
+    {
+      "id": "generic_pre_cycle_safety_stop",
+      "summary": "A consumer-supplied safety gate is evaluated before list_work_items, reconcile, process_work_item, processor_invocation, or external_side_effect_permission; allow continues, suspend stops further cycles, terminate_nonzero exits nonzero, and gate exceptions fail closed."
+    },
+    {
+      "id": "health_and_readiness_transitions",
+      "summary": "Startup, first-success, shutdown, safety-stop, and fatal-threshold transitions deterministically update health/readiness snapshots and retain transition evidence."
+    },
+    {
+      "id": "meaningful_or_verbose_event_summaries",
+      "summary": "Meaningful mode suppresses only successful idle non-reconcile cycle summaries; verbose mode emits every cycle summary."
+    },
+    {
+      "id": "runtime_modes",
+      "summary": "active permits processing, observe_only calls processors with side_effects_allowed=false, and suspended blocks processing inside a running cycle."
+    },
+    {
+      "id": "singleton_ownership_heartbeat",
+      "summary": "Foreground runners acquire singleton ownership before the loop, refresh owner heartbeat during operation, and release ownership on cleanup or nonzero termination."
+    },
+    {
+      "id": "tick_cadence_no_burst_catchup",
+      "summary": "Tick scheduling uses the next future boundary after cycle end and does not execute burst catch-up loops after overrun."
+    }
+  ],
+  "safety_gate": {
+    "default": "allow",
+    "outcomes": [
+      "allow",
+      "suspend",
+      "terminate_nonzero"
+    ],
+    "exception_behavior": "terminate_nonzero",
+    "precedes": [
+      "list_work_items",
+      "reconcile",
+      "process_work_item",
+      "processor_invocation",
+      "external_side_effect_permission"
+    ],
+    "governed_adapter_operation_vocabulary": {
+      "exhaustive": true,
+      "operations": [
+        "list_work_items",
+        "reconcile",
+        "process_work_item",
+        "processor_invocation",
+        "external_side_effect_permission"
+      ]
+    },
+    "terminal_reporting": {
+      "health_sink_attempts": 1,
+      "event_sink_attempts": 1,
+      "stderr_fallback_attempts": 1,
+      "recursive_failure_emission": false
+    }
+  },
+  "descriptor_ordering": "claims sorted lexicographically by id"
+}
+
+exec
+/bin/zsh -lc 'wc -l rounds/round-2/context/draft_before.md rounds/round-2/context/rubric.md rounds/round-2/context/reference_compatibility.md' in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+     485 rounds/round-2/context/draft_before.md
+     142 rounds/round-2/context/rubric.md
+     133 rounds/round-2/context/reference_compatibility.md
+     760 total
+
+exec
+/bin/zsh -lc "sed -n '421,520p' rounds/round-2/context/draft_before.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+or retained exception tracebacks. A caller must not need a returned lease to
+clean up partial acquisition.
+
+Renewal failure is terminal: no further adapter call may start, health becomes
+`DOWN` and not ready, and cleanup exits nonzero using bounded terminal reporting.
+Release must be idempotent. A release failure must not prevent restoration of
+signal handlers or other independent cleanup and must result in a nonzero exit.
+An acquisition failure must not overwrite the active owner's health surface.
+
+## Robustness Acceptance Checks
+
+Before these targets are described as implemented, executable checks must cover:
+
+- Successful, failed, then successful cycles yield `UP`, `DEGRADED`, then `UP`,
+  with transition evidence; adapter exceptions degrade health and preserve the
+  prior successful-cycle identity.
+- Shutdown during idle waiting starts no cycle; shutdown during an adapter call
+  starts no subsequent adapter call. Grace expiry returns nonzero once the call
+  finishes, and ownership is held throughout the drain.
+- Shutdown during gate evaluation covers `allow`, `suspend`, `terminate_nonzero`,
+  gate exception, and invalid result, both within and beyond grace. Verify safety
+  evidence precedes cleanup, suspension is not entered with shutdown pending,
+  terminal writes are not duplicated, and the precedence table selects the exit.
+- Shutdown overlapping adapter exception or failed result counts a failed cycle
+  once, retains failure evidence and prior success identity, and distinguishes
+  below-threshold zero exit from threshold/grace/infrastructure nonzero exits.
+  A successfully returned call in an interrupted cycle does not reset the count.
+- Ordinary sink failures at startup, cycle execution, and shutdown exit nonzero,
+  do not retry the failed sink, and still attempt independent cleanup. Secondary
+  reporting failures remain bounded.
+- Reporting attempts health before constructing the event. Inject health and
+  event failures separately and together; check the event or stderr includes all
+  already-known reporting failures, in order, without additional sink attempts.
+- During timely requested shutdown, inject an event-write failure after a
+  successful terminal health write. Verify the failure changes the exit to nonzero
+  before fallback construction, stderr uses `runtime_stop` / `terminate_nonzero`,
+  the event sink is not retried, and compact output fits 179 bytes including LF.
+  With both writes successful, verify zero exit and no stderr fallback. Safety-stop
+  reporting failures must continue to preserve their selected safety outcome.
+- Invalid gate decisions fail closed; circular/deep facts and oversized reasons
+  preserve valid stop outcomes and yield bounded evidence. Final stderr bytes,
+  including multibyte text, escapes, and the newline, never exceed the budget.
+- Enumerate every legal compact-record combination and verify the maximum is
+  179 bytes including LF. Accept budgets of 179 and 300 bytes, reject 178 before
+  startup, and keep both reason/facts JSON values within their own budget.
+- Long tick waits still service configured maintenance targets. Slow synchronous
+  calls exercise the documented delay behavior; completion snapshots use current
+  publication time. Clock adjustments do not extend elapsed-time deadlines.
+- Safety suspension without a test cycle limit retains ownership and refreshes
+  its heartbeat without repeated health/event writes until shutdown; renewal
+  failure terminates nonzero.
+- Failure of health, event, and stderr during safety suspension ends reporting
+  only; ownership remains held and heartbeats continue until requested shutdown
+  or ownership failure. Repeat with safety termination and verify nonzero cleanup.
+- Inject lease expiry during a slow active callback: after return, rejected
+  renewal prevents every subsequent adapter call, terminal evidence stays bounded,
+  cleanup runs, and exit is nonzero. This checks detection after a violated timing
+  assumption; it does not promise safe side effects after expiry inside the call.
+- Real file-lock contention preserves singleton ownership, and failure of initial
+  owner publication releases the lock even while its exception traceback is held.
+  Cleanup failures do not skip signal-handler restoration.
+
+Use deterministic clocks and injected failures for state transitions, plus process
+integration checks for signal handling and file ownership. Existing adapter and
+capability conformance checks must continue to pass.
+
+exec
+/bin/zsh -lc "sed -n '1,140p' rounds/round-2/context/draft_before.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+# Runtime Contract
+
+This file is normative for `tickerd` runtime behavior.
+
+The robustness requirements clarified on 2026-09-26 are accepted implementation
+targets for the planned v2 capability, not a claim that version 0.2.0 or its v1
+descriptor implements them. Existing explicit v1 guarantees remain the baseline;
+the new configuration and lifecycle requirements apply to the planned revision.
+See the acceptance checks below and `specs/compatibility.md` for release requirements.
+
+For a v2 implementation, `contracts/tickerd.runtime-capabilities.v2.json` and its
+matching packaged copy will be the machine-readable authority. They must carry
+the inherited v1 guarantees listed in `specs/compatibility.md`, including the
+exact governed-operation vocabulary. References to v1 below identify inherited
+baseline guarantees, not permission to certify v2 behavior with a v1 descriptor.
+
+## Clock
+
+Runtime scheduling uses UTC wall-clock timestamps.
+
+Elapsed-time maintenance intervals and shutdown grace use a monotonic clock so
+wall-clock corrections cannot extend their deadlines. Published timestamps remain
+UTC wall-clock values.
+
+Each cycle records:
+
+- `scheduled_tick_ts`
+- `actual_start_ts`
+- `tick_drift_ms`
+
+## Tick Cadence
+
+The next scheduled cycle is computed from the cycle end time:
+
+```text
+next_tick = floor(now_ms / tick_interval_ms) * tick_interval_ms + tick_interval_ms
+```
+
+If a cycle overruns its interval, the daemon skips sleep and schedules the next future boundary. It must not run burst catch-up cycles for missed boundaries.
+
+## Reconcile Cadence
+
+Reconciliation uses collapsed boundary semantics:
+
+```text
+reconcile_boundary_ms = floor(now_ms / reconcile_interval_ms) * reconcile_interval_ms
+reconcile_due = reconcile_boundary_ms > last_reconcile_boundary_ms
+```
+
+At most one due reconcile cadence is represented per main loop iteration. Missed reconcile intervals collapse into the latest due boundary and must not be replayed as a burst.
+
+## Cycle Identity
+
+Each daemon run has one stable `trace_id`.
+
+Each cycle has:
+
+- `cycle_id = <trace_id>:<monotonic_sequence>`
+- `causation_id = ROOT:<cycle_id>`
+
+Startup events use:
+
+```text
+ROOT:STARTUP:<trace_id>
+```
+
+Shutdown events use:
+
+```text
+ROOT:SHUTDOWN:<trace_id>
+```
+
+## Runtime Modes
+
+`active` permits normal processing. The kernel calls the processor with `side_effects_allowed=True`.
+
+`observe_only` lets adapters inspect work without side effects. The kernel calls the processor with `side_effects_allowed=False`; adapters must honor that flag.
+
+`suspended` blocks work in the kernel before invoking the processor.
+
+## Health and Readiness
+
+Startup begins as `DOWN` and not ready. After startup validation, the kernel is ready and `DEGRADED`. The first successful full cycle transitions health to `UP`.
+
+Every subsequent successful full cycle also restores `UP` and clears the last
+failure reason. A failed cycle, including an exception from mode reading, work
+discovery, processing, or reconciliation, transitions health to `DEGRADED` and
+records the failure. Readiness remains true while recoverable failures are below
+the fatal threshold. Success resets the consecutive-failure count.
+
+Shutdown, fatal threshold, ownership failure, ordinary sink failure, and safety
+stop transition health to `DOWN` and not ready. An interrupted, incomplete cycle
+must not be recorded as a successful cycle. Actual state/readiness changes retain
+event evidence, subject to the bounded reporting rules when a sink is unavailable.
+
+A health snapshot contains:
+
+- state
+- readiness
+- snapshot timestamp
+- max health age
+- health fail mode
+- last successful cycle
+- last failure reason
+
+Freshness evaluation is strict or non-strict:
+
+- strict stale snapshots become `DOWN`
+- non-strict stale snapshots become `DEGRADED`
+
+Snapshots use their publication-attempt time, not the start time of a completed
+cycle. Periodic publication repeats the latest established state; it must not
+invent a successful cycle or clear a failure. `max_health_age_ms` measures snapshot
+freshness, not time since the last successful cycle.
+
+`health_emit_interval_ms` governs periodic publication in addition to immediate
+publication at startup, cycle completion, failure, state/readiness transition, and
+shutdown. Coincident triggers may share one write. Safety-stop suspension is an
+exception: its terminal health snapshot is attempted once and is not republished.
+
+## Event Emission
+
+The durable event stream is for operator evidence, not a heartbeat counter.
+
+The default `event_summary_mode` is `meaningful`. In this mode, the kernel suppresses only `cycle_summary` records for successful, non-reconcile cycles that scan no work and produce no processed, blocked, or failed item counts.
+
+`event_summary_mode=verbose` preserves per-cycle `cycle_summary` emission for tests, debugging, and short-lived diagnostics.
+
+The kernel must never suppress:
+
+- startup events
+- shutdown events
+- health/readiness transitions
+- reconcile cycle summaries
+- summaries with scanned, processed, blocked, or failed work
+- worker or adapter failure events
+- fatal runner events
+- configuration, preflight, and ownership failure records
+- event-sink write failures, which must propagate through the sink failure path and must not be converted into suppressed or no-op events
+
+
+exec
+/bin/zsh -lc "sed -n '141,280p' rounds/round-2/context/draft_before.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+Event filtering must not change cycle execution, scheduling cadence, reconciliation decisions, work processing, retry behavior, health/readiness calculations, or failure propagation.
+
+Durable file event sinks must be configured with a bounded retention policy. Semantic filtering and operational rotation are complementary controls.
+
+## Durable File Event Storage
+
+The general `JsonlFileEventSink` construction may be used for short-lived development streams, including explicitly unbounded debug streams.
+
+Any runtime capability that claims bounded durable file storage must provide a supported construction path that requires:
+
+- positive maximum bytes
+- positive backup count
+- deterministic rotation order
+- explicit behavior for a single event record larger than the configured byte budget
+
+Both v1 and the planned v2 require an oversized individual event record to fail
+closed before writing a partial or unbounded record. That failure follows the
+event-sink write failure path and must not recursively emit additional records
+through the failed sink.
+
+## Ordinary Sink Failures
+
+Outside safety-stop reporting, an event- or health-sink exception is an immediate
+terminal infrastructure failure, not a recoverable adapter failure counted toward
+`max_consecutive_fatal_cycles`. This includes serialization, oversized-record,
+startup, cycle, and shutdown write failures. No further adapter operation may start.
+
+The runner marks its internal health `DOWN` and not ready and exits nonzero after
+cleanup. It must not retry or emit another diagnostic through a sink that has
+already failed during this termination path. It may attempt one terminal write to
+each independent sink that has not failed, then at most one bounded stderr
+diagnostic if terminal event evidence could not be written. The triggering failed
+write counts as the attempt for that sink. A failure of an independent sink must
+not prevent the remaining independent cleanup actions.
+
+Terminal diagnostics identify the initiating failure and any reporting failures.
+Stderr failure causes no further reporting. Publication is best effort: if the
+health sink fails, its persisted snapshot may remain unchanged until consumers
+reject it as stale. The runner must not claim that terminal health was persisted.
+
+Safety-stop reporting retains the separate rules below, including retaining
+ownership for `suspend` even when terminal reporting fails.
+
+## Terminal Reporting Order
+
+For requested shutdown, fatal-threshold termination, infrastructure termination,
+and safety stops, use this sequence:
+
+1. Set internal health to `DOWN` and not ready, and collect the initiating cause,
+   completed-call result, pending shutdown, and any known failures.
+2. Attempt the terminal health write first, unless that sink has already failed
+   or its terminal attempt has already been consumed. Record any health-write
+   failure before constructing the event diagnostic.
+3. Construct and attempt the event diagnostic with the known health-write result,
+   unless its sink has already failed or its terminal attempt has been consumed.
+4. If terminal event evidence could not be written, attempt stderr at most once,
+   including known health- and event-sink failure codes. End reporting if stderr
+   fails. Do not retry any failed sink.
+
+After each reporting failure, reapply shutdown precedence before constructing
+subsequent evidence. An ordinary sink failure during timely requested shutdown
+changes its outcome to nonzero termination. Therefore, ordinary shutdown that
+reaches stderr uses `runtime_stop` / `terminate_nonzero`; successful ordinary
+shutdown with written event evidence has no stderr fallback. Safety-stop reporting
+retains its exception: reporting failures do not change the selected safety action
+encoded by `safety_stop`. No additional compact outcome or larger byte budget is
+required for requested shutdown.
+
+The write that triggers termination consumes that sink's attempt; it is not
+repeated by this sequence. For an initiating event failure, skip the event retry
+but still attempt health before stderr. Reporting must describe failures known at
+construction time, not predict later failures. Cleanup failures discovered after
+reporting may change the final exit result; they do not reset reporting budgets
+or require rewriting already-published evidence. Acquisition failure must still
+respect the prohibition on overwriting another owner's health surface.
+
+## Safety Gate
+
+The safety gate is a service-agnostic pre-cycle boundary. Consumers provide the safety condition and reason facts; Tickerd owns the generic lifecycle mechanics.
+
+If no safety gate is configured, the explicit default outcome is `allow`.
+
+Each foreground cycle must evaluate the safety gate before any governed adapter
+operation. V2 inherits v1's exhaustive governed adapter operation vocabulary:
+
+- `list_work_items`
+- `reconcile`
+- `process_work_item`
+- `processor_invocation`
+- `external_side_effect_permission`
+
+The descriptor for the implementation's advertised capability is the source of
+truth for this token vocabulary; the future v2 descriptor must reproduce these
+tokens and their exhaustiveness explicitly. Prose labels such as work discovery,
+reconciliation, work processing, processor invocation, and side-effect permission
+are aliases for those exact tokens. Consumers may perform their own safety
+measurement before calling Tickerd; Tickerd does not inspect consumer storage,
+ledger, provider, or domain state.
+
+Safety-gate outcomes are:
+
+- `allow` — continue the cycle normally
+- `suspend` — transition health to `DOWN` and not ready, emit terminal evidence, perform no governed adapter operation, and wait for shutdown while retaining ownership; an already-pending shutdown follows the precedence rules below
+- `terminate_nonzero` — transition health to `DOWN` and not ready, emit terminal evidence, release ownership, and exit nonzero
+
+A safety-gate exception fails closed as `terminate_nonzero`.
+
+Gate-result validation is part of guarded evaluation. A missing or malformed
+decision or unsupported action also fails closed as `terminate_nonzero`, with a
+runtime-owned diagnostic reason, before any governed adapter operation.
+
+Safety stop is distinct from runtime mode `suspended`. Runtime mode `suspended`
+remains an ordinary mode that blocks processing inside a running cycle. Safety-stop
+`suspend` is terminal for cycle execution and must not busy-loop or emit per-tick
+idle records. It does not prevent shutdown handling or ownership maintenance.
+
+Safety terminal evidence must include:
+
+- event name
+- safety outcome
+- trace id
+- reason facts supplied by the consumer, encoded as bounded generic data
+- state `DOWN`
+- readiness `false`
+- reporting failures, if any
+
+Filtering must not suppress safety-stop, startup, shutdown, health-transition, ownership, or failure evidence.
+
+Event and health sink failure behavior during a safety stop must be bounded:
+
+- Tickerd attempts the not-ready health snapshot at most once.
+- Tickerd attempts the configured event sink terminal diagnostic at most once.
+- If the event sink rejects that diagnostic, Tickerd may write one bounded JSON diagnostic to stderr.
+- Stderr failure ends reporting attempts only; it does not change the selected
+  safety action. `suspend` continues ownership maintenance and interruptible
+  shutdown waiting; `terminate_nonzero` continues cleanup and nonzero exit.
+- Sink failures must not recursively emit more failures through the failed sink.
+
+Consumer reason text and facts must be normalized before terminal record
+construction. Circular, excessively deep, unsupported, or unserializable values
+
+exec
+/bin/zsh -lc "sed -n '1,180p' rounds/round-2/context/reference_compatibility.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+# Compatibility Contract
+
+This file is normative for cross-repository Tickerd adoption promises.
+
+## Capability Identity
+
+Tickerd exposes runtime capabilities through stable, case-sensitive capability identifiers.
+
+The initial capability identity is:
+
+```text
+tickerd.runtime-capabilities.v1
+```
+
+Consumers must exact-match capability identifiers. A compatible implementation may expose additional metadata, but it must not reinterpret an existing capability identity. Any incompatible semantic change requires a new capability identity.
+
+## Machine-Readable Authority
+
+The machine-readable contract for `tickerd.runtime-capabilities.v1` is:
+
+```text
+contracts/tickerd.runtime-capabilities.v1.json
+```
+
+The public Python API must expose the same capability identity and descriptor content in deterministic order so consumers can compare the installed package against their required capability.
+
+## Capability Scope
+
+`tickerd.runtime-capabilities.v1` covers Tickerd-owned runtime behavior only:
+
+- meaningful versus verbose event-summary emission
+- bounded durable event-file storage
+- active, observe-only, and suspended runtime modes
+- tick cadence and no burst catch-up
+- collapsed reconciliation cadence
+- health and readiness transitions
+- singleton ownership and heartbeat semantics
+- failure propagation and fatal-threshold behavior
+- generic pre-cycle safety-stop mechanics
+
+The capability does not cover consumer domain behavior, service-specific storage measurement, domain reason codes, ledger state, work eligibility, retry semantics, reconciliation meaning, notification semantics, provider behavior, or external side-effect policy.
+
+## Consumer Boundary
+
+Consumers own their unsafe-condition definition and reason facts. Tickerd owns only the generic pre-cycle gate lifecycle:
+
+- evaluate before any governed adapter operation in the descriptor token vocabulary: `list_work_items`, `reconcile`, `process_work_item`, `processor_invocation`, or `external_side_effect_permission`
+- fail closed when gate evaluation raises
+- transition health to `DOWN` and not ready for stop outcomes
+- emit bounded terminal evidence
+- release ownership on nonzero termination
+- avoid per-tick durable idle output while suspended by a safety stop
+
+Existing consumers that do not configure a safety gate use an explicit safe default equivalent to `allow`.
+
+## Robustness Revision (Accepted, Pending Implementation)
+
+The 2026-09-26 additions to `specs/runtime-contract.md` define the next runtime
+target. Version 0.2.0 and the installed v1 descriptor do not attest that these
+additions are implemented. Documentation must preserve this distinction until
+the acceptance checks pass.
+
+The compatibility classification is:
+
+| Change | Compatibility treatment |
+| --- | --- |
+| Restore health after recovery; degrade health on adapter exceptions | Correct existing health behavior; retain first-success and readiness semantics. |
+| Avoid writing again through a failed event sink; clean up partial lock acquisition | Enforce existing failure-propagation and ownership guarantees. |
+| Normalize terminal facts and enforce the final encoded stderr limit | Enforce bounded terminal evidence; do not change a valid safety-stop action. |
+| Validate stderr budgets against the mandatory 179-byte compact record and reason budgets against a two-byte empty string/object | Reject only budgets unable to guarantee the specified JSON evidence; preserve viable sub-512-byte budgets. This still tightens previously accepted positive-only configuration. |
+| Define ordinary sink failures as immediately terminal | Make infrastructure failure policy explicit; consumers must not rely on adapter retry thresholds for sink recovery. |
+| Interrupt waiting, stop between adapter calls, and define cooperative shutdown grace | Establish observable partial-cycle and shutdown behavior that requires consumer migration checks. |
+| Activate maintenance intervals and use publication-time health timestamps | Establish write frequency and freshness semantics; preserve serialized callbacks and document synchronous-call limits. |
+
+Ship the combined revision under the new capability identity
+`tickerd.runtime-capabilities.v2`. This identity is reserved by this specification;
+it is not yet exposed or accepted by the Python API. Corrective subsets may be
+released under v1 only if they preserve v1's accepted configurations and public
+semantics. Do not relabel the existing v1 descriptor or silently add these new
+requirements to its machine-readable claims.
+
+V2 is the authority for its own implementation. Its future root descriptor at
+`contracts/tickerd.runtime-capabilities.v2.json` and matching packaged copy must
+explicitly include these inherited v1 guarantees:
+
+- Event-summary filtering and bounded durable storage, including positive
+  retention limits, deterministic rotation, and fail-closed oversized records.
+- Runtime-mode semantics, cycle identity, tick cadence without burst catch-up,
+  and collapsed reconciliation cadence.
+- Startup/first-success readiness and health, consecutive adapter-failure
+  thresholds, singleton acquisition, ownership maintenance, and cleanup.
+- The default-allow safety gate, three safety outcomes, failed evaluation closing
+  to nonzero termination, and the exact exhaustive governed-operation tokens:
+  `list_work_items`, `reconcile`, `process_work_item`, `processor_invocation`,
+  `external_side_effect_permission`.
+- At most one health attempt, one event attempt, and one stderr fallback during
+  safety reporting, with no recursive failure emission or per-tick idle evidence
+  during safety suspension.
+
+The v2 descriptor must additionally state the revised health recovery, reporting
+order/encoding, shutdown precedence, ordinary infrastructure-failure policy, and
+maintenance timing rules. It must not delegate its token authority or certification
+to the frozen v1 descriptor. Inheritance of individual guarantees does not make
+the complete capability identities interchangeable. The combined v2 decision
+covers configuration validation, partial-cycle shutdown, and explicit failure and
+maintenance semantics; it does not depend on the discarded 512-byte cutoff.
+
+Before advertising v2, implementation work must:
+
+- Add matching root and packaged v2 descriptors with the inherited guarantees
+  and revised claims above; verify their operation vocabulary against frozen v1.
+- Update the public capability API and contract tests together. Exact matching
+  must never treat v1 and v2 as interchangeable; exposing v1 alongside v2 requires
+  a separately supported behavior path that still meets the v1 contract.
+- Pass the robustness acceptance checks and adapter conformance tests, including
+  configuration migration, partial-cycle handling, and callback latency limits.
+- Document the minimum reporting budgets, cooperative grace semantics, changed
+  maintenance write frequency, and immediate ordinary sink-failure termination.
+
+This specification-only revision leaves the installed capability identity,
+machine-readable descriptors, Python protocols, and executable behavior unchanged.
+
+## Compatibility Tests
+
+Compatibility requires executable tests proving:
+
+- the exact capability identity and descriptor are public and deterministic
+- the descriptor claims match implemented behavior
+- unsupported or incompatible capability identities do not pass exact-match checks
+- the no-gate default preserves existing adapter conformance
+- a v2 release names its own root and packaged descriptor as authority, reproduces
+  the inherited operation tokens and guarantees, and separately tests the revised
+  claims; passing v2 checks must not silently satisfy a v1 exact-match request
+
+exec
+/bin/zsh -lc "sed -n '281,420p' rounds/round-2/context/draft_before.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+must be replaced by bounded omission markers; normalization must not invoke
+arbitrary consumer string conversion. A facts-encoding failure must not change a
+valid stop action, prevent cleanup, or suppress the terminal reporting attempt.
+
+`safety_reason_max_bytes` bounds each of the JSON-encoded reason and facts values
+in UTF-8, including quotes and escapes. Truncation or omission must be indicated
+in the terminal diagnostic. Configuration must reject a budget too small to
+encode the empty string or object (two bytes). Normalization must bound traversal
+and retained output rather than serialize an unlimited consumer object before
+measuring it.
+
+`terminal_stderr_max_bytes` bounds the entire UTF-8 fallback record, including its
+newline, identifiers, reasons, and reporting failures. If the detailed record does
+not fit, use the mandatory compact encoding below. Identifiers and consumer
+details are omitted in that fallback; this is an explicit exception to the full
+terminal-evidence fields. Recheck the final byte count before writing; never slice
+serialized JSON into invalid JSON or exceed the budget for optional fields.
+
+The compact record has exactly these fields in the order shown, JSON-encoded
+without separator whitespace, followed by one LF byte:
+
+```json
+{"event":"runtime_stop","outcome":"terminate_nonzero","state":"DOWN","readiness":false,"reporting_failures":["health_sink_unavailable","event_sink_unavailable"],"truncated":true}
+```
+
+`event` is `safety_stop` for safety outcomes and `runtime_stop` otherwise.
+`outcome` is the selected safety action (`suspend` or `terminate_nonzero`), or
+`terminate_nonzero` for other terminal failures. The failure list contains only
+the applicable codes shown above, in health-then-event order; event failure is
+always present when stderr is attempted. All compact values are runtime-owned
+ASCII literals. The record shown is the longest legal combination: **179 UTF-8
+bytes including LF**. Thus configuration must accept budgets of 179 bytes or more
+and reject smaller values before startup. There is no additional 512-byte floor.
+If shutdown overrides a pending suspension, the compact record retains its
+selected safety outcome; it does not claim to encode the final process exit.
+
+Ownership must be released on `terminate_nonzero`. Ownership remains held during safety-stop `suspend` until external termination or normal process cleanup releases it.
+
+## Fatal Threshold
+
+The foreground runner counts consecutive fatal cycles. When the count reaches `max_consecutive_fatal_cycles`, it emits `fatal_threshold_exceeded`, shuts the kernel down, releases ownership, and exits non-zero.
+
+One failed cycle counts once, whether it returns an unsuccessful summary or raises
+an adapter exception. A successful full cycle resets the count. Infrastructure
+failures in sinks or ownership terminate immediately under their own rules. If
+threshold reporting itself fails, bounded sink-failure cleanup takes precedence
+over further reporting, and the outcome remains nonzero.
+
+## Shutdown
+
+Shutdown requests wake an idle tick or maintenance wait. The runner checks for
+shutdown after waking, before starting a cycle, and between adapter calls. Once
+the request is observed, it starts no further mode, safety-gate, discovery,
+processing, or reconciliation call. An already-running synchronous call may
+finish; remaining calls in that cycle are skipped. Partial work is not rolled
+back, and the incomplete cycle is not counted as a successful full cycle.
+
+`shutdown_grace_ms` is a cooperative drain budget measured from the first request;
+repeated requests do not extend it. If an in-flight call returns after the budget,
+grace is exceeded. The runner performs bounded terminal reporting and cleanup;
+the precedence rules below select the reason and exit status. Without a
+higher-priority failure, grace expiry exits nonzero with reason
+`shutdown_grace_exceeded`, and timely requested shutdown exits zero.
+
+### Completed Calls and Pending Shutdown
+
+After an in-flight call returns, interpret its result before selecting shutdown
+cleanup. No subsequent adapter call may start. Apply these rules even when the
+shutdown request arrived during safety-gate evaluation:
+
+| Completed-call result | Required treatment with shutdown pending |
+| --- | --- |
+| Gate returns `allow` | Start no cycle work; proceed to requested shutdown or grace-expired cleanup. |
+| Gate returns `suspend` | Apply the safety decision and attempt its bounded terminal evidence first, then immediately handle the pending shutdown without entering a suspension wait. Release ownership in cleanup; exit zero if within grace and no higher-priority failure, otherwise nonzero. |
+| Gate returns `terminate_nonzero`, raises, or returns an invalid decision | Apply the safety termination and attempt its bounded evidence before cleanup. Exit nonzero; the safety reason takes precedence over grace expiry or requested shutdown. |
+| Adapter raises or returns a failed processing/reconcile result | Classify the interrupted cycle as failed, retain the previous successful-cycle identity, and increment its fatal count once. Preserve failure evidence. If the count reaches the threshold, select fatal-threshold termination; otherwise the failure remains recoverable and requested shutdown may exit zero within grace. |
+| Adapter returns successfully but the cycle is interrupted | Classify the cycle as interrupted, not successful; neither increment nor reset the fatal count. Proceed to shutdown cleanup. |
+
+Terminal health is `DOWN` and not ready, including when a recoverable adapter
+failure overlaps shutdown; there is no required intermediate `DEGRADED`
+publication. The terminal diagnostic includes the completed-call failure and
+fatal count, when applicable. A safety diagnostic with shutdown already pending
+also records that request, whether grace was exceeded, and the selected terminal
+reason. That one diagnostic satisfies both safety and shutdown evidence; do not
+emit an additional shutdown record or health snapshot through the same terminal
+reporting path. Compact stderr fallback may omit these details as specified above.
+
+Choose the primary terminal reason using the first applicable row, while retaining
+other known causes in detailed evidence:
+
+| Priority | Cause | Exit status |
+| --- | --- | --- |
+| 1 | Ownership/acquisition/renewal/release failure, ordinary sink failure, or cleanup failure; first observed if several apply | Nonzero |
+| 2 | Safety `terminate_nonzero`, including failed gate evaluation/validation | Nonzero |
+| 3 | Fatal cycle threshold reached | Nonzero |
+| 4 | Shutdown grace exceeded | Nonzero |
+| 5 | Requested shutdown, including shutdown of safety suspension | Zero |
+
+Rows 1–4 define the independent terminal failures referenced by shutdown.
+Recoverable adapter failure below threshold is not one. Sink and stderr failures
+while reporting a safety stop are excluded from priority 1 and do not change its
+action. A subsequent ownership or cleanup failure still applies. If shutdown is
+requested after safety-stop evidence was attempted, handle it with the same
+precedence rules and remaining reporting budget; do not repeat consumed attempts.
+
+The synchronous API cannot forcibly cancel a blocked Python call. The grace
+budget is not a guarantee that the process will exit by that deadline. Adapters
+and operational backends must bound blocking calls; a process supervisor enforces
+any hard termination deadline. Tickerd must not release ownership while detached
+work can still produce effects. Ownership is retained until the in-flight call
+returns and cleanup runs, or process termination releases the underlying lock.
+
+## Maintenance Cadence
+
+`owner_heartbeat_interval_ms` and `health_emit_interval_ms` are maintenance targets
+independent of tick cadence. Idle waiting wakes for the earliest tick, maintenance
+deadline, or shutdown request. Maintenance also runs when due at boundaries
+between synchronous adapter calls. Missed maintenance intervals collapse into
+one current update; they are not replayed as a burst. Maintenance alone does not
+generate durable per-tick event records.
+
+The runtime does not introduce concurrent calls to adapters, leases, or sinks to
+meet these targets. A blocking callback can delay maintenance. Consumers must
+bound callback durations and leave sufficient margin between maintenance
+intervals and their health/lease expiry limits. Expiring-lease backends are only
+supported when these bounds keep ownership valid throughout adapter execution;
+they must reject renewal after ownership is lost. A future background-renewal
+model requires an explicit concurrency and compatibility contract.
+
+Safety-stop suspension continues ownership maintenance on the heartbeat interval
+and waits interruptibly for shutdown, but does not run cycles, re-evaluate the
+gate, or republish health. Lease-maintenance failure ends suspension nonzero.
+
+## Singleton Ownership
+
+A runner must acquire ownership before entering the loop. Ownership must include a heartbeat refreshed during operation. Lock backends define the storage mechanism; the core contract requires only singleton semantics and auditable owner metadata.
+
+Acquisition succeeds only after both the underlying lock and initial owner
+metadata publication succeed. Any failure before returning a lease must release
+the acquired lock and close its resources, independently of garbage collection
+
+exec
+/bin/zsh -lc "sed -n '1,180p' rounds/round-2/context/rubric.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+# Whetstone Standard Rubric
+
+Aligned with: Convergence Rubric v6
+Profile version: standard-v1
+Intended use: This profile is for production-ready technical specifications that need to be buildable, deterministic, internally consistent, and operable without requiring governance-grade final convergence evidence. It is intended to catch blockers and major ambiguities that would cause implementation failure, divergent behavior, invalid artifacts, or unclear handoff between systems, roles, states, and failure paths.
+Strictness level: medium
+Target fit: final/strict
+
+## Derivation Note
+
+This is an intentionally relaxed Whetstone profile aligned with Convergence Rubric v6. It is not a full governance-v6 substitute and was not mechanically generated from the v6 text.
+
+Preserves v6 concerns for deterministic implementation, explicit data contracts, legal state transitions, failure handling, replay/idempotency, artifact integrity, structural linting, coupling checks, and conservative severity classification.
+
+Relaxes v6 requirements for mandatory Convergence Declaration hard-blocking, exhaustive project-specific coupling declarations, independent scoring proof, Tier 5 mode ceremony, and full final convergence proof where the remaining gap does not affect production implementation correctness.
+
+## 1. Purpose
+
+The standard-v1 rubric evaluates whether a technical specification is ready for normal production implementation.
+
+A passing specification must let an implementer build the intended system without guessing about required behavior, authoritative sources, data shapes, state legality, ordering, replay behavior, failure handling, or acceptance criteria.
+
+This rubric is stricter than MVP readiness and exploratory review, but less strict than governance-v6. It focuses on correctness, determinism, consistency, and operability over audit ceremony.
+
+## 2. Applicability
+
+Use standard-v1 when the target output is a production-ready technical spec for a system, workflow, protocol, service, adapter, orchestrator, data pipeline, or artifact-producing process.
+
+The recommended target is `target_phase: final` and `target_mode: strict`.
+
+A lightweight convergence declaration SHOULD be present and SHOULD identify:
+
+- authoritative input documents or artifacts
+- rubric profile and target phase/mode
+- known cross-section or cross-system couplings
+- critical dimensions that must be deterministic for implementation
+
+Missing declaration metadata is not automatically blocking under standard-v1. It becomes blocking only when the reviewer cannot determine the authoritative scope, target behavior, or source of truth from the spec itself.
+
+## 3. Blocking Criteria
+
+A finding MUST be classified as blocking when it prevents deterministic production implementation of target-scope behavior.
+
+Block when any of the following are true:
+
+- The spec lacks an authoritative source of truth for required behavior, required artifacts, required data, or ownership of a decision.
+- Two or more sections define conflicting field names, types, enum values, nullability, requiredness, identifiers, artifact paths, or lifecycle meanings for the same target-scope concept.
+- A required interface, schema, config surface, artifact, API, or pseudocode block omits fields, types, enum definitions, key definitions, validation rules, or error responses needed to implement it.
+- A lifecycle-bearing component lacks required states, legal transitions, terminal states, invalid-transition behavior, or ownership of state mutation.
+- A required decision rule depends on unbounded reviewer, operator, model, or system discretion, including phrases such as system decides, best effort, if needed, or eventually, when no deterministic fallback rule is provided.
+- Time, ordering, idempotency, replay, or deduplication behavior is required by the system but undefined or internally contradictory.
+- Failure handling is missing for a required path where the implementation must know whether to retry, halt, escalate, emit an artifact, preserve state, or continue.
+- Required artifacts lack producer, consumer, path or identity, validation rule, mutation rule, or persistence semantics needed to preserve artifact integrity.
+- Acceptance criteria are absent for a required workflow, deliverable, or externally visible behavior such that implementation completion cannot be tested.
+- Authority boundaries are ambiguous where multiple roles, systems, clients, services, or artifacts can mutate the same state, decide the same outcome, or override each other.
+- Baseline coupling failure would cause divergent implementation behavior across terminology/data contracts, state/lifecycle, decision/failure handling, time/ordering, or idempotency/replay.
+- A claimed final/strict result depends on unresolved blocker-level ambiguity, contradictory source material, or unverifiable artifact identity.
+
+## 4. Major Issue Criteria
+
+A finding SHOULD be classified as major when it creates significant implementation risk but does not fully prevent a reasonable implementation path.
+
+Classify as major when any of the following are true:
+
+- A required behavior is defined, but validation evidence, examples, acceptance tests, or boundary cases are incomplete.
+- A data contract is mostly defined, but secondary fields, optionality, examples, or validation details are incomplete enough to risk rework.
+- A state model exists, but non-core transitions, recovery paths, or edge states are underspecified.
+- Failure handling exists for the main path, but secondary errors, malformed input, timeout, retry, partial write, or artifact validation paths are incomplete.
+- Coupled sections are directionally consistent but use different terminology, names, ordering assumptions, or lifecycle framing that could cause implementation drift.
+- Project-specific couplings are not declared, but the reviewer can infer them and identify reviewable risk.
+- Prose uses weak normative terms such as should or unqualified may in target-scope requirements, but surrounding text still makes the likely implementation clear.
+- Acceptance criteria exist but are not computable, not tied to artifacts or behavior, or omit important negative cases.
+- Replay, idempotency, ordering, or deduplication is defined for the normal path but not for retries, restarts, duplicate input, or partially completed work.
+- Operational behavior is present but incomplete for observability, validation failure, operator intervention, or terminal reporting.
+- Tier 5 scale or evolution concerns are relevant because the system accepts external input or is distributed, but the missing details affect robustness rather than core correctness.
+
+## 5. Minor Issue Criteria
+
+A finding MAY be classified as minor when it does not affect implementation correctness, deterministic behavior, artifact integrity, or acceptance testing.
+
+Classify as minor when any of the following are true:
+
+- Wording is inconsistent but the referenced concept is still uniquely identifiable.
+- A section would benefit from clearer examples, labels, or ordering, but required behavior is already explicit.
+- Non-normative prose contains weak terms such as should or may without changing implementation obligations.
+- Traceability, declaration metadata, or coupling documentation is incomplete but the implementation-relevant source of truth is still clear.
+- A non-core operational detail is missing and can be safely deferred without changing interfaces, states, artifacts, or failure behavior.
+- Formatting, naming style, or document organization makes review harder but does not create ambiguity in required behavior.
+
+## 6. Non-Goals / Intentionally Relaxed Checks
+
+standard-v1 does not require full governance-v6 ceremony.
+
+The following are intentionally relaxed:
+
+- A missing formal Convergence Declaration is not an automatic hard block if scope, authority, target phase/mode, and critical behavior are otherwise clear.
+- Independent scoring or peer-verification evidence is recommended but not required for every section.
+- All project-specific couplings do not need to be exhaustively declared before review, but baseline couplings must still be evaluated where relevant.
+- Final convergence proof does not require every Tier 1 dimension to be scored 3 if the remaining issue is minor and does not affect implementation correctness.
+- Tier 5 Entry Mode does not need to be formally declared unless scale, distributed execution, or external input materially affects target-scope correctness.
+- Cosmetic wording drift, non-authoritative examples, and documentation polish should not block convergence.
+- Exhaustive edge-case enumeration is not required when the spec defines deterministic defaults, failure behavior, and acceptance criteria for the target scope.
+
+## 7. Reviewer Instructions
+
+Review in this order:
+
+1. Identify the authoritative spec scope, target phase/mode, required artifacts, and target-scope workflows.
+2. Apply prose lint to requirement-bearing text. Flag system decides, best effort, if needed, eventually, weak should, and unqualified may when they control implementation behavior.
+3. Apply structural lint to schemas, APIs, config, artifacts, and pseudocode. Check for undefined enums, missing field types, required/nullable mismatch, missing errors, undefined identifiers, and inconsistent keys.
+4. Evaluate baseline couplings:
+   - Terminology <-> Data Contracts
+   - State Model <-> Lifecycle
+   - Decision Rules <-> Failure Handling
+   - Time Semantics <-> Ordering
+   - Idempotency <-> Replay
+5. Evaluate any declared or clearly implied project-specific couplings that affect target-scope implementation.
+6. Classify findings as blocker, major, or minor using observable evidence from the spec.
+7. Prefer one root-cause finding when a single ambiguity causes multiple downstream issues.
+8. Distinguish behavior-affecting drift from cosmetic or editorial drift.
+9. For each blocker or major, identify the affected section, the missing or conflicting requirement, and the minimum correction needed to make the spec buildable.
+
+When using numeric scoring, use the v6 scale:
+
+- 0 = missing
+- 1 = acknowledged but undefined
+- 2 = defined but not validated
+- 3 = explicit and validated
+
+Under standard-v1, scores are guidance for severity. A 0 or 1 in target-scope determinism, enforceability, state legality, artifact integrity, or failure handling usually indicates a blocker. A 2 in a critical target-scope area usually indicates a major unless the missing validation would directly prevent implementation.
+
+## 8. Convergence Interpretation
+
+A specification converges under standard-v1 when all of the following are true:
+
+- No unresolved blocker findings remain.
+- No unresolved major findings remain for target-scope production behavior.
+- Required data contracts, state transitions, decision rules, failure paths, artifacts, replay/idempotency behavior, and acceptance criteria are defined well enough for implementation without guessing.
+- Baseline couplings are internally consistent for all target-scope behavior.
+- Any remaining issues are minor, explicitly non-blocking, and do not change implementation behavior, artifact integrity, state legality, or acceptance outcomes.
+
+standard-v1 convergence means the spec is ready for normal production implementation. It does not mean the spec has satisfied governance-v6 final convergence, exhaustive traceability, formal audit proof, or every optional scale/evolution check.
+
+exec
+/bin/zsh -lc "sed -n '360,430p' rounds/round-2/context/draft_before.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+failure overlaps shutdown; there is no required intermediate `DEGRADED`
+publication. The terminal diagnostic includes the completed-call failure and
+fatal count, when applicable. A safety diagnostic with shutdown already pending
+also records that request, whether grace was exceeded, and the selected terminal
+reason. That one diagnostic satisfies both safety and shutdown evidence; do not
+emit an additional shutdown record or health snapshot through the same terminal
+reporting path. Compact stderr fallback may omit these details as specified above.
+
+Choose the primary terminal reason using the first applicable row, while retaining
+other known causes in detailed evidence:
+
+| Priority | Cause | Exit status |
+| --- | --- | --- |
+| 1 | Ownership/acquisition/renewal/release failure, ordinary sink failure, or cleanup failure; first observed if several apply | Nonzero |
+| 2 | Safety `terminate_nonzero`, including failed gate evaluation/validation | Nonzero |
+| 3 | Fatal cycle threshold reached | Nonzero |
+| 4 | Shutdown grace exceeded | Nonzero |
+| 5 | Requested shutdown, including shutdown of safety suspension | Zero |
+
+Rows 1–4 define the independent terminal failures referenced by shutdown.
+Recoverable adapter failure below threshold is not one. Sink and stderr failures
+while reporting a safety stop are excluded from priority 1 and do not change its
+action. A subsequent ownership or cleanup failure still applies. If shutdown is
+requested after safety-stop evidence was attempted, handle it with the same
+precedence rules and remaining reporting budget; do not repeat consumed attempts.
+
+The synchronous API cannot forcibly cancel a blocked Python call. The grace
+budget is not a guarantee that the process will exit by that deadline. Adapters
+and operational backends must bound blocking calls; a process supervisor enforces
+any hard termination deadline. Tickerd must not release ownership while detached
+work can still produce effects. Ownership is retained until the in-flight call
+returns and cleanup runs, or process termination releases the underlying lock.
+
+## Maintenance Cadence
+
+`owner_heartbeat_interval_ms` and `health_emit_interval_ms` are maintenance targets
+independent of tick cadence. Idle waiting wakes for the earliest tick, maintenance
+deadline, or shutdown request. Maintenance also runs when due at boundaries
+between synchronous adapter calls. Missed maintenance intervals collapse into
+one current update; they are not replayed as a burst. Maintenance alone does not
+generate durable per-tick event records.
+
+The runtime does not introduce concurrent calls to adapters, leases, or sinks to
+meet these targets. A blocking callback can delay maintenance. Consumers must
+bound callback durations and leave sufficient margin between maintenance
+intervals and their health/lease expiry limits. Expiring-lease backends are only
+supported when these bounds keep ownership valid throughout adapter execution;
+they must reject renewal after ownership is lost. A future background-renewal
+model requires an explicit concurrency and compatibility contract.
+
+Safety-stop suspension continues ownership maintenance on the heartbeat interval
+and waits interruptibly for shutdown, but does not run cycles, re-evaluate the
+gate, or republish health. Lease-maintenance failure ends suspension nonzero.
+
+## Singleton Ownership
+
+A runner must acquire ownership before entering the loop. Ownership must include a heartbeat refreshed during operation. Lock backends define the storage mechanism; the core contract requires only singleton semantics and auditable owner metadata.
+
+Acquisition succeeds only after both the underlying lock and initial owner
+metadata publication succeed. Any failure before returning a lease must release
+the acquired lock and close its resources, independently of garbage collection
+or retained exception tracebacks. A caller must not need a returned lease to
+clean up partial acquisition.
+
+Renewal failure is terminal: no further adapter call may start, health becomes
+`DOWN` and not ready, and cleanup exits nonzero using bounded terminal reporting.
+Release must be idempotent. A release failure must not prevent restoration of
+signal handlers or other independent cleanup and must result in a nonzero exit.
+An acquisition failure must not overwrite the active owner's health surface.
+
+## Robustness Acceptance Checks
+
+exec
+/bin/zsh -lc "sed -n '431,485p' rounds/round-2/context/draft_before.md" in /Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001
+ succeeded in 0ms:
+
+Before these targets are described as implemented, executable checks must cover:
+
+- Successful, failed, then successful cycles yield `UP`, `DEGRADED`, then `UP`,
+  with transition evidence; adapter exceptions degrade health and preserve the
+  prior successful-cycle identity.
+- Shutdown during idle waiting starts no cycle; shutdown during an adapter call
+  starts no subsequent adapter call. Grace expiry returns nonzero once the call
+  finishes, and ownership is held throughout the drain.
+- Shutdown during gate evaluation covers `allow`, `suspend`, `terminate_nonzero`,
+  gate exception, and invalid result, both within and beyond grace. Verify safety
+  evidence precedes cleanup, suspension is not entered with shutdown pending,
+  terminal writes are not duplicated, and the precedence table selects the exit.
+- Shutdown overlapping adapter exception or failed result counts a failed cycle
+  once, retains failure evidence and prior success identity, and distinguishes
+  below-threshold zero exit from threshold/grace/infrastructure nonzero exits.
+  A successfully returned call in an interrupted cycle does not reset the count.
+- Ordinary sink failures at startup, cycle execution, and shutdown exit nonzero,
+  do not retry the failed sink, and still attempt independent cleanup. Secondary
+  reporting failures remain bounded.
+- Reporting attempts health before constructing the event. Inject health and
+  event failures separately and together; check the event or stderr includes all
+  already-known reporting failures, in order, without additional sink attempts.
+- During timely requested shutdown, inject an event-write failure after a
+  successful terminal health write. Verify the failure changes the exit to nonzero
+  before fallback construction, stderr uses `runtime_stop` / `terminate_nonzero`,
+  the event sink is not retried, and compact output fits 179 bytes including LF.
+  With both writes successful, verify zero exit and no stderr fallback. Safety-stop
+  reporting failures must continue to preserve their selected safety outcome.
+- Invalid gate decisions fail closed; circular/deep facts and oversized reasons
+  preserve valid stop outcomes and yield bounded evidence. Final stderr bytes,
+  including multibyte text, escapes, and the newline, never exceed the budget.
+- Enumerate every legal compact-record combination and verify the maximum is
+  179 bytes including LF. Accept budgets of 179 and 300 bytes, reject 178 before
+  startup, and keep both reason/facts JSON values within their own budget.
+- Long tick waits still service configured maintenance targets. Slow synchronous
+  calls exercise the documented delay behavior; completion snapshots use current
+  publication time. Clock adjustments do not extend elapsed-time deadlines.
+- Safety suspension without a test cycle limit retains ownership and refreshes
+  its heartbeat without repeated health/event writes until shutdown; renewal
+  failure terminates nonzero.
+- Failure of health, event, and stderr during safety suspension ends reporting
+  only; ownership remains held and heartbeats continue until requested shutdown
+  or ownership failure. Repeat with safety termination and verify nonzero cleanup.
+- Inject lease expiry during a slow active callback: after return, rejected
+  renewal prevents every subsequent adapter call, terminal evidence stays bounded,
+  cleanup runs, and exit is nonzero. This checks detection after a violated timing
+  assumption; it does not promise safe side effects after expiry inside the call.
+- Real file-lock contention preserves singleton ownership, and failure of initial
+  owner publication releases the lock even while its exception traceback is held.
+  Cleanup failures do not skip signal-handler restoration.
+
+Use deterministic clocks and injected failures for state transitions, plus process
+integration checks for signal handling and file ownership. Existing adapter and
+capability conformance checks must continue to pass.
+
+codex
+{"round_number":2,"profile":"determinism","reviewer":{"name":"OpenAI Codex Whetstone Reviewer","version":"0.158.0-alpha.2.1","model":"gpt-5.6-sol"},"draft_hash":"71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731","feedback":[{"feedback_id":"det-r2-001","issue_id":"iss_0123456789abcdef","issue_fingerprint":"0000000000000000000000000000000000000000000000000000000000000001","issue_type":"undefined_reconcile_checkpoint_semantics","affected_sections":["Reconcile Cadence","Shutdown","Robustness Acceptance Checks"],"baseline_severity":"blocker","authority_impact":null,"determinism_impact":"blocker","rubric_impact":"blocker","normalized_severity":"blocker","invariant_violated":"replay_idempotency","claim":"The specification does not define when `last_reconcile_boundary_ms` advances, so failed or interrupted reconciliation can either be retried or silently treated as completed depending on the implementation.","evidence":"Reconcile due status is defined only as `reconcile_boundary_ms > last_reconcile_boundary_ms`. The contract never says whether the checkpoint is updated when a boundary is selected, when `reconcile` starts, when it returns successfully, or when the containing cycle completes. The Shutdown section explicitly permits reconciliation to fail or be interrupted while retaining partial work, making this missing mutation rule reachable. The acceptance checks cover interrupted and failed reconciliation but do not assert whether the same boundary is eligible on the next cycle or after restart.","recommended_change":"Define the producer, persistence scope, and exact update point for `last_reconcile_boundary_ms`, including behavior after successful, failed, skipped, and shutdown-interrupted reconciliation. Add deterministic-clock tests proving whether a failed boundary is retried and how multiple elapsed boundaries collapse after each outcome.","in_scope":true,"severity_rationale":"This checkpoint controls required reconciliation ordering and replay. Without its mutation semantics, conforming implementations can process different reconciliation boundaries after the same failure history, meeting the rubric's blocking criterion for undefined time and replay behavior.","oscillation_key":null},{"feedback_id":"det-r2-002","issue_id":"iss_1111111111111111","issue_fingerprint":"0000000000000000000000000000000000000000000000000000000000000002","issue_type":"noncanonical_terminal_fact_normalization","affected_sections":["Safety Gate","Terminal Reporting Order","Robustness Acceptance Checks"],"baseline_severity":"major","authority_impact":null,"determinism_impact":"major","rubric_impact":"major","normalized_severity":"major","invariant_violated":"artifact_integrity","claim":"Detailed safety-terminal evidence has bounded-size requirements but no deterministic normalization and truncation algorithm, allowing identical reason facts and budgets to produce different retained evidence.","evidence":"The Safety Gate section requires circular, deep, unsupported, or unserializable values to be replaced by bounded omission markers and requires traversal and retained output to be bounded. It does not define supported value types, maximum depth or item count, omission-marker values, object-key ordering, duplicate/non-string-key handling, or which fields/items survive when encoded data exceeds `safety_reason_max_bytes`. Only the compact stderr record has an exact field order and encoding. The acceptance checks verify bounds and outcome preservation but not canonical detailed output.","recommended_change":"Specify a canonical detailed-evidence normalization algorithm: accepted JSON value types, key conversion or rejection, key ordering, traversal limits, exact omission/truncation markers, and a deterministic retention rule when the byte budget is exceeded. Add fixtures showing byte-identical output for reordered mappings, circular/deep structures, multibyte values, and over-budget facts.","in_scope":true,"severity_rationale":"The lifecycle action remains defined, so implementation is possible, but the required persisted diagnostic artifact and its retained facts can vary materially across implementations and repeated encodings, creating significant observability and conformance risk.","oscillation_key":null},{"feedback_id":"det-r2-003","issue_id":"iss_2222222222222222","issue_fingerprint":"0000000000000000000000000000000000000000000000000000000000000003","issue_type":"undefined_maintenance_deadline_phase","affected_sections":["Health and Readiness","Maintenance Cadence","Singleton Ownership","Robustness Acceptance Checks"],"baseline_severity":"major","authority_impact":null,"determinism_impact":"major","rubric_impact":"major","normalized_severity":"major","invariant_violated":"deterministic_behavior","claim":"Maintenance intervals lack an initial anchor and post-delay deadline advancement rule, so identical clocks and callback histories can produce different heartbeat and health-publication schedules.","evidence":"Maintenance Cadence says idle waiting wakes for the earliest maintenance deadline and that missed intervals collapse into one current update, but it does not define whether the first deadline is anchored to startup, initial publication, ownership acquisition, or a wall-clock boundary. It also does not say whether the next deadline after a delayed update is derived from the prior scheduled boundary, the actual attempt time, or completion time. These choices change subsequent write times and can affect lease validity. The acceptance checks require servicing configured targets but provide no exact timing assertions for these cases.","recommended_change":"Define monotonic anchor points separately for owner heartbeat and health emission, and specify how each next deadline advances after on-time, delayed, failed, and coincident writes. Add deterministic-clock acceptance cases for startup phase, several collapsed intervals, long callbacks, and coincident tick/heartbeat/health deadlines.","in_scope":true,"severity_rationale":"The main maintenance model is present, but missing phase and rescheduling semantics cause material timing drift and divergent observable behavior without wholly preventing implementation.","oscillation_key":null}]}
+tokens used
+26,099

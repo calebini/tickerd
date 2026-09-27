@@ -1,0 +1,291 @@
+{
+  "clusters": {
+    "by_issue_type": [
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_001"
+        ],
+        "key": "artifact_contract_gap",
+        "major_count": 0
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_002"
+        ],
+        "key": "cross_spec_authority_conflict",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "determinism:det-r2-002"
+        ],
+        "key": "noncanonical_terminal_fact_normalization",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_003"
+        ],
+        "key": "state_transition_ambiguity",
+        "major_count": 0
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "operability:fb_r3_operability_001"
+        ],
+        "key": "terminal_cleanup_failure_observability_gap",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "determinism:det-r2-003"
+        ],
+        "key": "undefined_maintenance_deadline_phase",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "determinism:det-r2-001"
+        ],
+        "key": "undefined_reconcile_checkpoint_semantics",
+        "major_count": 0
+      }
+    ],
+    "by_profile": [
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "determinism:det-r2-001",
+          "determinism:det-r2-002",
+          "determinism:det-r2-003"
+        ],
+        "key": "determinism",
+        "major_count": 2
+      },
+      {
+        "blocker_count": 2,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_001",
+          "structural_integrity:fb_structural_002",
+          "structural_integrity:fb_structural_003"
+        ],
+        "key": "structural_integrity",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "operability:fb_r3_operability_001"
+        ],
+        "key": "operability",
+        "major_count": 1
+      }
+    ],
+    "by_section": [
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "determinism:det-r2-001",
+          "determinism:det-r2-002",
+          "determinism:det-r2-003",
+          "operability:fb_r3_operability_001"
+        ],
+        "key": "Robustness Acceptance Checks",
+        "major_count": 3
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_001",
+          "structural_integrity:fb_structural_002"
+        ],
+        "key": "Compatibility Contract: Robustness Revision (Accepted, Pending Implementation)",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_001",
+          "structural_integrity:fb_structural_002"
+        ],
+        "key": "Runtime Contract introduction",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "determinism:det-r2-001",
+          "operability:fb_r3_operability_001"
+        ],
+        "key": "Shutdown",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "determinism:det-r2-003",
+          "operability:fb_r3_operability_001"
+        ],
+        "key": "Singleton Ownership",
+        "major_count": 2
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "determinism:det-r2-002",
+          "operability:fb_r3_operability_001"
+        ],
+        "key": "Terminal Reporting Order",
+        "major_count": 2
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_001"
+        ],
+        "key": "Compatibility Contract: Compatibility Tests",
+        "major_count": 0
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_001"
+        ],
+        "key": "Compatibility Contract: Machine-Readable Authority",
+        "major_count": 0
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_002"
+        ],
+        "key": "Frozen v1 capability descriptor",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "determinism:det-r2-003"
+        ],
+        "key": "Health and Readiness",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "determinism:det-r2-003"
+        ],
+        "key": "Maintenance Cadence",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "determinism:det-r2-001"
+        ],
+        "key": "Reconcile Cadence",
+        "major_count": 0
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_002"
+        ],
+        "key": "Runtime Contract: Cycle Identity",
+        "major_count": 1
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_003"
+        ],
+        "key": "Runtime Contract: Fatal Threshold",
+        "major_count": 0
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_003"
+        ],
+        "key": "Runtime Contract: Health and Readiness",
+        "major_count": 0
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_003"
+        ],
+        "key": "Runtime Contract: Robustness Acceptance Checks",
+        "major_count": 0
+      },
+      {
+        "blocker_count": 1,
+        "feedback_ids": [
+          "structural_integrity:fb_structural_003"
+        ],
+        "key": "Runtime Contract: Runtime Modes",
+        "major_count": 0
+      },
+      {
+        "blocker_count": 0,
+        "feedback_ids": [
+          "determinism:det-r2-002"
+        ],
+        "key": "Safety Gate",
+        "major_count": 1
+      }
+    ]
+  },
+  "draft_hash": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731",
+  "editor_invoked": false,
+  "generated_at": "2026-09-27T07:19:16.849145+00:00",
+  "phase": "phase_1",
+  "profiles": [
+    {
+      "blocker_count": 2,
+      "clean": false,
+      "feedback_count": 3,
+      "major_count": 1,
+      "minor_count": 0,
+      "nit_count": 0,
+      "profile": "structural_integrity",
+      "reviewer_feedback_path": "rounds/round-1/reviewer_feedback.json",
+      "round_number": 1
+    },
+    {
+      "blocker_count": 1,
+      "clean": false,
+      "feedback_count": 3,
+      "major_count": 2,
+      "minor_count": 0,
+      "nit_count": 0,
+      "profile": "determinism",
+      "reviewer_feedback_path": "rounds/round-2/reviewer_feedback.json",
+      "round_number": 2
+    },
+    {
+      "blocker_count": 0,
+      "clean": false,
+      "feedback_count": 1,
+      "major_count": 1,
+      "minor_count": 0,
+      "nit_count": 0,
+      "profile": "operability",
+      "reviewer_feedback_path": "rounds/round-3/reviewer_feedback.json",
+      "round_number": 3
+    }
+  ],
+  "recommendation": "run_bounded_synthesis",
+  "recommendation_rationale": "Serious findings span multiple profiles, sections, or issue families; a bounded synthesis pass should precede normal Phase 1 loops.",
+  "review_profile_set": "stateful_system",
+  "root": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-diagnostic-sweep-001",
+  "schema_version": "profile-sweep-report-v1",
+  "spec_mutated": false
+}

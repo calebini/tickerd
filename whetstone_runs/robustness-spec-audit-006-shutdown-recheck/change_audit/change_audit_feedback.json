@@ -1,0 +1,11 @@
+{
+  "draft_hash": "e1fca0f6175ed688d3ca55597968b2822002ad5d4bc330aa04c52e559902e1c0",
+  "feedback": [],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-5.6-sol",
+    "name": "OpenAI Codex",
+    "version": "0.158.0-alpha.2.1"
+  },
+  "round_number": 1
+}

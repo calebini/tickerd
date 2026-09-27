@@ -1,0 +1,35 @@
+{
+  "draft_hash": "173b25d4405d6172c78cae599fad0a2bef3b4aaeced6e0c7202fc07c0aafd9d0",
+  "feedback": [
+    {
+      "affected_sections": [
+        "Spec 1: Runtime Contract / Terminal Reporting Order",
+        "Spec 1: Runtime Contract / Safety Gate / compact stderr encoding",
+        "Spec 1: Runtime Contract / Robustness Acceptance Checks"
+      ],
+      "authority_impact": "minor",
+      "baseline_severity": "major",
+      "claim": "The compact stderr contract does not define a truthful `outcome` value for timely requested shutdown, even though requested shutdown is explicitly subject to terminal reporting and may require stderr fallback.",
+      "determinism_impact": "major",
+      "evidence": "Terminal Reporting Order applies its sequence to \"requested shutdown\" and requires stderr when terminal event evidence cannot be written. The compact-record rules define `outcome` only as a selected safety action or `terminate_nonzero` for \"other terminal failures.\" A timely requested shutdown is neither a safety action nor a terminal failure and exits zero under the shutdown precedence table. Consequently, the required compact record for this path is undefined; using `terminate_nonzero` would contradict the selected zero exit. The acceptance check requiring enumeration of every legal compact-record combination cannot resolve this missing value.",
+      "feedback_id": "fb_01_graceful_shutdown_outcome",
+      "in_scope": true,
+      "invariant_violated": "deterministic_behavior",
+      "issue_fingerprint": "96ff623af5015c050efa3c1120226fe07a7c6cc7edccbb49af58ff90d604d73a",
+      "issue_id": "iss_96ff623af5015c05",
+      "issue_type": "terminology_consistency",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Define one runtime-owned ASCII `outcome` literal for timely requested shutdown, such as `requested_shutdown`, then recompute and state the longest legal compact-record length and update the 179-byte validation rule if necessary. Include that value in the compact-combination acceptance check. Alternatively, explicitly exempt successful requested shutdown from compact stderr fallback and align Terminal Reporting Order accordingly.",
+      "rubric_impact": null,
+      "severity_rationale": "This directly affects the audited terminal-reporting encoding and shutdown boundary. It leaves required output nondeterministic on a normal terminal path and may invalidate the stated minimum byte budget, so it is major rather than a terminology nit."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-5.6-sol",
+    "name": "Codex Consistency Reviewer",
+    "version": "1.0"
+  },
+  "round_number": 1
+}

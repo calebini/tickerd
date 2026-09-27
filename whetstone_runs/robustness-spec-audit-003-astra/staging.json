@@ -1,0 +1,56 @@
+{
+  "status": "audit_completed",
+  "workflow": "audit-change",
+  "profile": "consistency",
+  "client": "codex",
+  "model": "gpt-6-astra",
+  "reasoning_effort": "medium",
+  "timeout_seconds": 360,
+  "reviewer_passes": 1,
+  "files": [
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/runtime-contract.md",
+      "staged_path": "inputs/specs/runtime-contract.md",
+      "sha256": "d6a10bef3934ba0502b9c042f21b3d2d051471101638dcec65fcb8d62efddcc1"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/compatibility.md",
+      "staged_path": "inputs/specs/compatibility.md",
+      "sha256": "6400c2c88950913334d4c676fb7241a0cc7a2278634e3a96d75233ccf4c8151e"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/docs/operations.md",
+      "staged_path": "inputs/docs/operations.md",
+      "sha256": "744576f2e5bc44375f1261d714dcedc1719f6d48c214a1c67040d51464355f47"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/contracts/tickerd.runtime-capabilities.v1.json",
+      "staged_path": "inputs/contracts/tickerd.runtime-capabilities.v1.json",
+      "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b"
+    },
+    {
+      "staged_path": "audit-notes.md",
+      "sha256": "67c31d8c9ed6b53972dd67c43484b25af23c3160db658a50a84496aee3b0577b"
+    },
+    {
+      "staged_path": "run-audit.sh",
+      "sha256": "f75de72bc53a5c3d649004617c5cefab5648b812dfece4706734ed686f6e10cd"
+    }
+  ],
+  "client_command": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+  "client_version": "codex-cli 0.158.0-alpha.2.1",
+  "comparison_baseline": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-002",
+  "execution_result": {
+    "verdict": "needs_revision",
+    "report": "change_audit/change_audit_report.json",
+    "feedback_counts": {
+      "blocker": 0,
+      "major": 1,
+      "minor": 1,
+      "nit": 0
+    },
+    "review_feedback_produced": true,
+    "source_hashes_unchanged": true,
+    "comparison": "comparison.md"
+  }
+}

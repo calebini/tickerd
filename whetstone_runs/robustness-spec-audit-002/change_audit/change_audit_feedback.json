@@ -1,0 +1,59 @@
+{
+  "draft_hash": "0227514e35aab78cfe695284a2921a2bc6cc39ccc71dfca45fd3eebb0d110ded",
+  "feedback": [
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Safety Gate",
+        "inputs/specs/runtime-contract.md#Shutdown",
+        "inputs/specs/runtime-contract.md#Robustness Acceptance Checks"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "major",
+      "claim": "The contract does not resolve a shutdown request that arrives during safety-gate evaluation when the gate subsequently returns a stop outcome.",
+      "determinism_impact": "major",
+      "evidence": "Shutdown permits an already-running synchronous call to finish and says normal requested shutdown exits zero unless an independent terminal failure occurs. Safety Gate requires suspend to retain ownership and stop further cycles until external termination, while terminate_nonzero requires nonzero termination. The text does not specify whether a returned gate decision is applied before handling the pending shutdown, whether suspend is then immediately cleaned up, or whether terminate_nonzero takes precedence over requested shutdown. These alternatives change exit status, terminal evidence, and ownership lifecycle.",
+      "feedback_id": "fb_001",
+      "in_scope": true,
+      "invariant_violated": "deterministic_behavior",
+      "issue_fingerprint": "9f371d9dbdf23cc42589f46b021f9f3024dc4dee638ea6c8696fbb49a268225a",
+      "issue_id": "iss_9f371d9dbdf23cc4",
+      "issue_type": "lifecycle_precedence_ambiguity",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Add a short precedence rule for processing a completed gate result with a pending shutdown request, including grace expiry. Specify the exit status and whether safety evidence precedes shutdown cleanup, and add an injected overlap acceptance check.",
+      "rubric_impact": null,
+      "severity_rationale": "The audit explicitly requests consistency of overlapping shutdown and safety-stop behavior. The missing ordering permits observably different lifecycle outcomes."
+    },
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Safety Gate",
+        "inputs/specs/runtime-contract.md#Ordinary Sink Failures",
+        "inputs/specs/runtime-contract.md#Maintenance Cadence",
+        "inputs/docs/operations.md#Planned Robustness Revision"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "major",
+      "claim": "Calling stderr failure 'terminal' during safety reporting ambiguously conflicts with the requirement to remain suspended and maintain ownership despite reporting failures.",
+      "determinism_impact": "major",
+      "evidence": "Safety Gate states, 'Stderr failure is terminal and triggers no further reporting.' Ordinary Sink Failures explicitly preserves ownership for suspend 'even when terminal reporting fails'; Maintenance Cadence requires suspension to continue ownership maintenance; Operations repeats that suspension retains ownership even if reporting fails. Elsewhere, terminal infrastructure failure means cleanup and nonzero process exit. Consequently, 'terminal' can mean either ending reporting or ending the suspended runner.",
+      "feedback_id": "fb_002",
+      "in_scope": true,
+      "invariant_violated": "state_legality",
+      "issue_fingerprint": "8837c2ca5b0f85c2f209c97ccfad76b03b0e4503f1aa210ec9e9c94664b007ca",
+      "issue_id": "iss_8837c2ca5b0f85c2",
+      "issue_type": "terminal_lifecycle_terminology_conflict",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Replace the safety-reporting sentence with an explicit statement that stderr failure ends reporting attempts only and does not change the selected safety outcome. State that suspend continues ownership maintenance and interruptible shutdown waiting, while terminate_nonzero continues cleanup and nonzero exit. Cover failed stderr during suspension in the acceptance checks.",
+      "rubric_impact": null,
+      "severity_rationale": "This terminology ambiguity affects whether reporting failure releases singleton ownership or preserves safety suspension, directly matching the audit's failure-precedence boundary."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-6-sol",
+    "name": "Codex Whetstone Consistency Reviewer",
+    "version": "1.0"
+  },
+  "round_number": 1
+}

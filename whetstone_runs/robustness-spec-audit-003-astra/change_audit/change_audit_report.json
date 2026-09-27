@@ -1,0 +1,23 @@
+{
+  "audit_brief_hash": "bf9fc139f437e570b8dbb02c802f685c03d19de4387d5f7342b637a018de6016",
+  "audit_manifest_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-003-astra/change_audit/audit_manifest.json",
+  "boundary_preserved": false,
+  "failure_reason": null,
+  "feedback_counts": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 1,
+    "nit": 0
+  },
+  "generated_at": "2026-09-26T21:42:09.303745+00:00",
+  "in_scope_feedback_ids": [
+    "fb_001",
+    "fb_002"
+  ],
+  "out_of_scope_feedback_ids": [],
+  "profile": "consistency",
+  "recommended_next_action": "manual_patch",
+  "schema_version": "change-audit-report-v1",
+  "source_feedback_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-003-astra/change_audit/change_audit_feedback.json",
+  "verdict": "needs_revision"
+}

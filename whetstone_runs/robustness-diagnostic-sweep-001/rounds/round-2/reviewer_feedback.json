@@ -1,0 +1,82 @@
+{
+  "draft_hash": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731",
+  "feedback": [
+    {
+      "affected_sections": [
+        "Reconcile Cadence",
+        "Shutdown",
+        "Robustness Acceptance Checks"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "blocker",
+      "claim": "The specification does not define when `last_reconcile_boundary_ms` advances, so failed or interrupted reconciliation can either be retried or silently treated as completed depending on the implementation.",
+      "determinism_impact": "blocker",
+      "evidence": "Reconcile due status is defined only as `reconcile_boundary_ms > last_reconcile_boundary_ms`. The contract never says whether the checkpoint is updated when a boundary is selected, when `reconcile` starts, when it returns successfully, or when the containing cycle completes. The Shutdown section explicitly permits reconciliation to fail or be interrupted while retaining partial work, making this missing mutation rule reachable. The acceptance checks cover interrupted and failed reconciliation but do not assert whether the same boundary is eligible on the next cycle or after restart.",
+      "feedback_id": "det-r2-001",
+      "in_scope": true,
+      "invariant_violated": "replay_idempotency",
+      "issue_fingerprint": "9a1aad5751a180831a51baf2e9237c787058c95d8987d0054da8348bd80fb77c",
+      "issue_id": "iss_9a1aad5751a18083",
+      "issue_type": "undefined_reconcile_checkpoint_semantics",
+      "normalized_severity": "blocker",
+      "oscillation_key": null,
+      "recommended_change": "Define the producer, persistence scope, and exact update point for `last_reconcile_boundary_ms`, including behavior after successful, failed, skipped, and shutdown-interrupted reconciliation. Add deterministic-clock tests proving whether a failed boundary is retried and how multiple elapsed boundaries collapse after each outcome.",
+      "rubric_impact": "blocker",
+      "severity_rationale": "This checkpoint controls required reconciliation ordering and replay. Without its mutation semantics, conforming implementations can process different reconciliation boundaries after the same failure history, meeting the rubric's blocking criterion for undefined time and replay behavior."
+    },
+    {
+      "affected_sections": [
+        "Safety Gate",
+        "Terminal Reporting Order",
+        "Robustness Acceptance Checks"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "major",
+      "claim": "Detailed safety-terminal evidence has bounded-size requirements but no deterministic normalization and truncation algorithm, allowing identical reason facts and budgets to produce different retained evidence.",
+      "determinism_impact": "major",
+      "evidence": "The Safety Gate section requires circular, deep, unsupported, or unserializable values to be replaced by bounded omission markers and requires traversal and retained output to be bounded. It does not define supported value types, maximum depth or item count, omission-marker values, object-key ordering, duplicate/non-string-key handling, or which fields/items survive when encoded data exceeds `safety_reason_max_bytes`. Only the compact stderr record has an exact field order and encoding. The acceptance checks verify bounds and outcome preservation but not canonical detailed output.",
+      "feedback_id": "det-r2-002",
+      "in_scope": true,
+      "invariant_violated": "artifact_integrity",
+      "issue_fingerprint": "eeec01aab49b608b3095b4c2f6717b4db162a7f7494cc949bf7162cd40cff3b4",
+      "issue_id": "iss_eeec01aab49b608b",
+      "issue_type": "noncanonical_terminal_fact_normalization",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Specify a canonical detailed-evidence normalization algorithm: accepted JSON value types, key conversion or rejection, key ordering, traversal limits, exact omission/truncation markers, and a deterministic retention rule when the byte budget is exceeded. Add fixtures showing byte-identical output for reordered mappings, circular/deep structures, multibyte values, and over-budget facts.",
+      "rubric_impact": "major",
+      "severity_rationale": "The lifecycle action remains defined, so implementation is possible, but the required persisted diagnostic artifact and its retained facts can vary materially across implementations and repeated encodings, creating significant observability and conformance risk."
+    },
+    {
+      "affected_sections": [
+        "Health and Readiness",
+        "Maintenance Cadence",
+        "Singleton Ownership",
+        "Robustness Acceptance Checks"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "major",
+      "claim": "Maintenance intervals lack an initial anchor and post-delay deadline advancement rule, so identical clocks and callback histories can produce different heartbeat and health-publication schedules.",
+      "determinism_impact": "major",
+      "evidence": "Maintenance Cadence says idle waiting wakes for the earliest maintenance deadline and that missed intervals collapse into one current update, but it does not define whether the first deadline is anchored to startup, initial publication, ownership acquisition, or a wall-clock boundary. It also does not say whether the next deadline after a delayed update is derived from the prior scheduled boundary, the actual attempt time, or completion time. These choices change subsequent write times and can affect lease validity. The acceptance checks require servicing configured targets but provide no exact timing assertions for these cases.",
+      "feedback_id": "det-r2-003",
+      "in_scope": true,
+      "invariant_violated": "deterministic_behavior",
+      "issue_fingerprint": "9771d06514cb5000a4da393f6b457946b7d44fe48d66db14323986c7e0164d1f",
+      "issue_id": "iss_9771d06514cb5000",
+      "issue_type": "undefined_maintenance_deadline_phase",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Define monotonic anchor points separately for owner heartbeat and health emission, and specify how each next deadline advances after on-time, delayed, failed, and coincident writes. Add deterministic-clock acceptance cases for startup phase, several collapsed intervals, long callbacks, and coincident tick/heartbeat/health deadlines.",
+      "rubric_impact": "major",
+      "severity_rationale": "The main maintenance model is present, but missing phase and rescheduling semantics cause material timing drift and divergent observable behavior without wholly preventing implementation."
+    }
+  ],
+  "profile": "determinism",
+  "reviewer": {
+    "model": "gpt-5.6-sol",
+    "name": "OpenAI Codex Whetstone Reviewer",
+    "version": "0.158.0-alpha.2.1"
+  },
+  "round_number": 2
+}

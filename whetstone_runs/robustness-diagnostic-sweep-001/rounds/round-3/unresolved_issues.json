@@ -1,0 +1,20 @@
+{
+  "draft_hash": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731",
+  "round_number": 3,
+  "unresolved_issues": [
+    {
+      "affected_sections": [
+        "Terminal Reporting Order",
+        "Shutdown",
+        "Singleton Ownership",
+        "Robustness Acceptance Checks"
+      ],
+      "blocking_acceptance": true,
+      "claim": "The required one-shot terminal diagnostic can be finalized before fallible cleanup, after which a cleanup failure may change the primary reason and exit status without any required evidence channel reporting the actual terminal cause.",
+      "in_scope": true,
+      "issue_fingerprint": "caa730b11743f032552e74008eeb90dd3a52a51adcc00dd716d22ecc7c3a5ff9",
+      "issue_id": "iss_caa730b11743f032",
+      "normalized_severity": "major"
+    }
+  ]
+}

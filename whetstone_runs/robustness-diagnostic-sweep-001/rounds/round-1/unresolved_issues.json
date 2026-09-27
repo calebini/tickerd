@@ -1,0 +1,48 @@
+{
+  "draft_hash": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731",
+  "round_number": 1,
+  "unresolved_issues": [
+    {
+      "affected_sections": [
+        "Runtime Contract introduction",
+        "Compatibility Contract: Machine-Readable Authority",
+        "Compatibility Contract: Robustness Revision (Accepted, Pending Implementation)",
+        "Compatibility Contract: Compatibility Tests"
+      ],
+      "blocking_acceptance": true,
+      "claim": "The required v2 capability descriptor is designated as the future machine-readable authority, but its exact schema and authoritative content are not supplied, so an implementer must invent part of the public contract that implementation and compatibility tests are supposed to satisfy.",
+      "in_scope": true,
+      "issue_fingerprint": "06e618299280389fef1ab368251caeb1a04493866825188c055d44c4fa6c1538",
+      "issue_id": "iss_06e618299280389f",
+      "normalized_severity": "blocker"
+    },
+    {
+      "affected_sections": [
+        "Runtime Contract introduction",
+        "Runtime Contract: Cycle Identity",
+        "Compatibility Contract: Robustness Revision (Accepted, Pending Implementation)",
+        "Frozen v1 capability descriptor"
+      ],
+      "blocking_acceptance": true,
+      "claim": "The documents disagree about whether cycle identity is an inherited v1 guarantee or a v2 requirement, leaving the v1/v2 compatibility boundary internally inconsistent.",
+      "in_scope": true,
+      "issue_fingerprint": "21200529e0b7b1c02c7eae8c74aaae4095f59f522aea1fd97fe2c4407bf1afcd",
+      "issue_id": "iss_21200529e0b7b1c0",
+      "normalized_severity": "major"
+    },
+    {
+      "affected_sections": [
+        "Runtime Contract: Runtime Modes",
+        "Runtime Contract: Health and Readiness",
+        "Runtime Contract: Fatal Threshold",
+        "Runtime Contract: Robustness Acceptance Checks"
+      ],
+      "blocking_acceptance": true,
+      "claim": "The contract does not define which mode-specific cycle outcomes qualify as a `successful full cycle`, even though that classification controls health recovery, last-success identity, and reset of the consecutive-failure count.",
+      "in_scope": true,
+      "issue_fingerprint": "fe447ba20d8e985c003e76d4b7f405ef160d3b7da051535d13bf2b6d7e638234",
+      "issue_id": "iss_fe447ba20d8e985c",
+      "normalized_severity": "blocker"
+    }
+  ]
+}

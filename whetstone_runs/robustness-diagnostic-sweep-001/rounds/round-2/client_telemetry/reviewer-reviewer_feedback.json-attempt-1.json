@@ -1,0 +1,40 @@
+{
+  "artifact_name": "reviewer_feedback.json",
+  "attempt_number": 1,
+  "client": {
+    "command": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+    "configured_version": "0.158.0-alpha.2.1",
+    "model": "gpt-5.6-sol",
+    "name": "codex",
+    "observed_version": null
+  },
+  "client_role": "reviewer",
+  "duration_api_ms": null,
+  "duration_ms": 57850,
+  "exit_code": 0,
+  "finished_at": "2026-09-27T07:18:11.740082+00:00",
+  "generated_at": "2026-09-27T07:18:11.743213+00:00",
+  "model_usage": null,
+  "num_turns": null,
+  "phase": "phase_1",
+  "profile": "determinism",
+  "raw_envelope_path": null,
+  "round_number": 2,
+  "session_id": null,
+  "started_at": "2026-09-27T07:17:13.888795+00:00",
+  "stderr_path": "rounds/round-2/client_telemetry/reviewer-reviewer_feedback.json-attempt-1-stderr.txt",
+  "stdout_path": "rounds/round-2/client_telemetry/reviewer-reviewer_feedback.json-attempt-1-stdout.txt",
+  "stop_reason": null,
+  "telemetry_source": "codex_stdout",
+  "terminal_reason": null,
+  "timed_out": false,
+  "total_cost_usd": null,
+  "usage": {
+    "cache_creation_input_tokens": null,
+    "cache_read_input_tokens": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "provider_raw": null,
+    "total_tokens": 26099
+  }
+}

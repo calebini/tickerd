@@ -1,0 +1,92 @@
+{
+  "artifact_name": "reviewer_feedback.json",
+  "attempt_number": 1,
+  "client": {
+    "model": "gpt-5.6-sol",
+    "name": "codex",
+    "version": "0.158.0-alpha.2.1"
+  },
+  "client_role": "reviewer",
+  "config_snapshot": {
+    "reference_context": {
+      "files": [
+        {
+          "exists": true,
+          "label": "compatibility",
+          "path": "inputs/specs/compatibility.md",
+          "required": true,
+          "role": "normative_compatibility",
+          "sha256": "33a5805de259f186633a0fd50a213bd77435d93898de958d374450bdc844601e"
+        },
+        {
+          "exists": true,
+          "label": "operations",
+          "path": "inputs/docs/operations.md",
+          "required": true,
+          "role": "explanatory_operations",
+          "sha256": "d1a33b41333fd18bdd1457651f63f57748874596f24d3be2cbe29f9e3b917b32"
+        },
+        {
+          "exists": true,
+          "label": "v1_capability",
+          "path": "inputs/contracts/tickerd.runtime-capabilities.v1.json",
+          "required": true,
+          "role": "frozen_compatibility_baseline",
+          "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b"
+        },
+        {
+          "exists": true,
+          "label": "sweep_notes",
+          "path": "sweep-notes.md",
+          "required": true,
+          "role": "operator_review_scope",
+          "sha256": "130442f3fe37f177c3dc524fa39634e53009e38ebe753c62003a2e917d30e059"
+        }
+      ]
+    },
+    "rubric_label": null,
+    "rubric_manifest_path": null,
+    "rubric_profile": "standard-v1",
+    "rubric_source": "builtin",
+    "target_mode": "strict",
+    "target_phase": "final",
+    "workflow": "standard"
+  },
+  "context_files": [
+    {
+      "label": "draft_before",
+      "path": "rounds/round-3/context/draft_before.md",
+      "sha256": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731"
+    },
+    {
+      "label": "rubric",
+      "path": "rounds/round-3/context/rubric.md",
+      "sha256": "ddcdfed1b43763d4562febdf6e85fbc0178afb91a737662722ea565d039376fe"
+    },
+    {
+      "label": "reference:compatibility",
+      "path": "rounds/round-3/context/reference_compatibility.md",
+      "sha256": "33a5805de259f186633a0fd50a213bd77435d93898de958d374450bdc844601e"
+    },
+    {
+      "label": "reference:operations",
+      "path": "rounds/round-3/context/reference_operations.md",
+      "sha256": "d1a33b41333fd18bdd1457651f63f57748874596f24d3be2cbe29f9e3b917b32"
+    },
+    {
+      "label": "reference:v1_capability",
+      "path": "rounds/round-3/context/reference_v1_capability.json",
+      "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b"
+    },
+    {
+      "label": "reference:sweep_notes",
+      "path": "rounds/round-3/context/reference_sweep_notes.md",
+      "sha256": "130442f3fe37f177c3dc524fa39634e53009e38ebe753c62003a2e917d30e059"
+    }
+  ],
+  "phase": "phase_1",
+  "profile": "operability",
+  "prompt_text": "You are the Whetstone reviewer.\nReview profile: operability\nPhase: phase_1\n\nReturn only a single JSON object. Do not return markdown, explanation, or fenced code.\nThe top-level object MUST match reviewer_feedback.json and include:\n- round_number: 3\n- profile: operability\n- reviewer: object with concrete name, version, and model strings\n- draft_hash: 71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731\n- feedback: array of feedback items, or [] if no issues are found\n\nEach feedback item MUST represent exactly one issue and include all required schema fields.\nWhetstone computes issue_id, issue_fingerprint, and normalized_severity from the feedback semantic fields before persistence.\nThe reviewer should return schema-shaped placeholder values for issue_id and issue_fingerprint if required by the client.\nissue_id placeholders SHOULD match iss_[16 lowercase hex characters], for example iss_0123456789abcdef.\nissue_fingerprint placeholders SHOULD be exactly 64 lowercase hex characters.\ndraft_hash MUST exactly equal the draft_hash value supplied above.\nSeverity fields MUST use only blocker, major, minor, nit, or null. Do not use high, medium, low, none, n/a, or similar aliases.\nWhen naming an invariant_violated, prefer one controlled invariant_id from the baseline invariant vocabulary below. Use null when no invariant applies.\nEach feedback item MUST include exactly these base fields:\n- feedback_id\n- issue_id\n- issue_fingerprint\n- issue_type\n- affected_sections\n- baseline_severity\n- authority_impact\n- determinism_impact\n- rubric_impact\n- normalized_severity\n- invariant_violated\n- claim\n- evidence\n- recommended_change\n- in_scope\n- severity_rationale\n- oscillation_key\n\nProfile-specific review lens:\nProfile focus: failure_modes, observability, recovery\nProfile guidance: Emphasize operational failure modes, validation failures, terminal reporting, recovery behavior, observability, and operator handoff needed to run the system safely.\nApply baseline invariants for every review, but use this profile lens to decide what to emphasize.\n\nControlled baseline invariant vocabulary:\n- authority_boundary: ownership, precedence, and mutation authority are explicit where behavior can diverge\n- deterministic_behavior: required behavior has deterministic inputs, ordering, decisions, and outputs\n- state_legality: stateful behavior defines legal states, transitions, terminal states, and invalid-transition handling\n- artifact_integrity: required artifacts have producer, consumer, identity, validation, mutation, and persistence semantics\n- failure_handling: required failure paths define reject, retry, halt, continue, preserve, report, or escalate behavior\n- replay_idempotency: replay, retry, deduplication, and idempotency behavior are explicit where required\n- scope_control: review pressure stays inside the configured workflow, rubric, profile, and approved scope contract\n- acceptance_testability: completion criteria are observable enough to test implementation readiness\n- rubric_alignment: the draft satisfies the active rubric profile and target phase/mode without hidden gaps\n- version_lineage: source, draft, dependency, and apply-back identity are hashable and auditable\nFor Phase 1, set oscillation_key to null.\n\nContext files:\n- Read the files listed in this section before producing the JSON response.\n- Do not read any unlisted file.\n- When needed, use read-only client-native file access or read-only shell commands only for the listed context file paths.\n- Do not inspect unrelated repository files, use web search, or call tools for anything except reading listed context files.\n- Draft path: rounds/round-3/context/draft_before.md\n- Rubric path: rounds/round-3/context/rubric.md\n- Reference context [compatibility] (normative_compatibility): rounds/round-3/context/reference_compatibility.md\n- Reference context [operations] (explanatory_operations): rounds/round-3/context/reference_operations.md\n- Reference context [v1_capability] (frozen_compatibility_baseline): rounds/round-3/context/reference_v1_capability.json\n- Reference context [sweep_notes] (operator_review_scope): rounds/round-3/context/reference_sweep_notes.md\nUse the listed context files as authoritative input content.",
+  "timestamp": "2026-09-27T07:18:11.756241+00:00",
+  "validation_errors": []
+}

@@ -1,0 +1,58 @@
+{
+  "draft_hash": "bf9fc139f437e570b8dbb02c802f685c03d19de4387d5f7342b637a018de6016",
+  "feedback": [
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Safety Gate",
+        "inputs/specs/runtime-contract.md#Shutdown",
+        "inputs/specs/runtime-contract.md#Robustness Acceptance Checks"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "major",
+      "claim": "The contract does not resolve a shutdown request received during an in-flight safety-gate call that subsequently returns suspend.",
+      "determinism_impact": "major",
+      "evidence": "Safety Gate requires suspend to retain ownership and stop further cycles until external termination. Shutdown requires an in-flight synchronous call returning after the grace budget to trigger cleanup and a nonzero exit with reason shutdown_grace_exceeded; otherwise requested shutdown exits zero absent an independent terminal failure. The text does not state whether the already-pending request takes precedence over the newly returned suspend decision, whether safety terminal evidence must first be attempted, or which terminal reason applies. The acceptance checks cover shutdown during an adapter call and shutdown from established suspension, but do not explicitly cover this overlap.",
+      "feedback_id": "fb_001",
+      "in_scope": true,
+      "invariant_violated": "state_legality",
+      "issue_fingerprint": "5142e3b93ad606e2f1e98e12882abf6b4ee8a0b167d07e3a89a537f2fd37611f",
+      "issue_id": "iss_5142e3b93ad606e2",
+      "issue_type": "lifecycle_precedence_ambiguity",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "State that a pending shutdown request is processed after the in-flight gate returns, define how its stop decision is recorded before shutdown cleanup, and specify grace-expiry precedence. Add one injected overlap check for a gate returning suspend with shutdown already pending, both within and beyond grace.",
+      "rubric_impact": null,
+      "severity_rationale": "This directly affects the requested shutdown/safety precedence review: implementations can differ on ownership retention, terminal evidence, and process exit for the same sequence of inputs."
+    },
+    {
+      "affected_sections": [
+        "inputs/specs/runtime-contract.md#Safety Gate",
+        "inputs/specs/compatibility.md#Robustness Revision (Accepted, Pending Implementation)",
+        "inputs/docs/operations.md#Planned Robustness Revision"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "minor",
+      "claim": "The new 512-byte stderr minimum is an incompatible restriction without a demonstrated dependency on the required compact terminal evidence.",
+      "determinism_impact": null,
+      "evidence": "Runtime Contract permits compact fallback records to omit identifiers and consumer details, retaining only event, outcome, DOWN state, false readiness, bounded reporting-failure codes, and a truncation indicator. Such records can fit below 512 bytes, but no fixed encoding or worst-case size calculation establishes why 512 is necessary. Compatibility Contract explicitly classifies rejection of smaller budgets as incompatible, and Operations repeats the minimum as an adoption requirement.",
+      "feedback_id": "fb_002",
+      "in_scope": true,
+      "invariant_violated": "scope_control",
+      "issue_fingerprint": "a38059f209d1e3fffcf6965240a0e35500be092a9b7cb3d56c6a2a1fce04e07c",
+      "issue_id": "iss_a38059f209d1e3ff",
+      "issue_type": "unjustified_configuration_restriction",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Define the compact fallback encoding and derive its minimum supported budget, or document the concrete required record whose maximum encoded size justifies 512 bytes. Align the compatibility table and operations guidance with that justified limit; retain the independently motivated v2 changes.",
+      "rubric_impact": null,
+      "severity_rationale": "The audit explicitly asks whether this minimum adds unnecessary scope. The unsupported cutoff rejects configurations beyond what the stated bounded-evidence guarantee demonstrably requires, although it does not block implementing the revision."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-6-astra",
+    "name": "Codex Whetstone Reviewer",
+    "version": "1.0"
+  },
+  "round_number": 1
+}

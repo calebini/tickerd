@@ -1,0 +1,48 @@
+{
+  "status": "audit_failed",
+  "workflow": "audit-change",
+  "profile": "consistency",
+  "client": "codex",
+  "model": "gpt-6-sol",
+  "reasoning_effort": "medium",
+  "timeout_seconds": 360,
+  "reviewer_passes": 1,
+  "files": [
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/runtime-contract.md",
+      "staged_path": "inputs/specs/runtime-contract.md",
+      "sha256": "d6a10bef3934ba0502b9c042f21b3d2d051471101638dcec65fcb8d62efddcc1"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/compatibility.md",
+      "staged_path": "inputs/specs/compatibility.md",
+      "sha256": "6400c2c88950913334d4c676fb7241a0cc7a2278634e3a96d75233ccf4c8151e"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/docs/operations.md",
+      "staged_path": "inputs/docs/operations.md",
+      "sha256": "744576f2e5bc44375f1261d714dcedc1719f6d48c214a1c67040d51464355f47"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/contracts/tickerd.runtime-capabilities.v1.json",
+      "staged_path": "inputs/contracts/tickerd.runtime-capabilities.v1.json",
+      "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b"
+    },
+    {
+      "staged_path": "audit-notes.md",
+      "sha256": "e98015b16d1330f12f90e3644eb6acea0709c8dcb61863e3933f522184dd458f"
+    },
+    {
+      "staged_path": "run-audit.sh",
+      "sha256": "ca1a46b0f28d5b33f544c28ebf806cad46f9f7f962896495fa423eb5c9b8878f"
+    }
+  ],
+  "execution_result": {
+    "verdict": "audit_failed",
+    "report": "change_audit/change_audit_report.json",
+    "failure_category": "requested_model_unsupported_by_current_client_authentication",
+    "failure_summary": "The 'gpt-6-sol' model is not supported when using Codex with a ChatGPT account.",
+    "review_feedback_produced": false,
+    "retry_attempted": false
+  }
+}

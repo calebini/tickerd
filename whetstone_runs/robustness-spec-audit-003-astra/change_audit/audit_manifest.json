@@ -1,0 +1,30 @@
+{
+  "audit_notes_hash": "67c31d8c9ed6b53972dd67c43484b25af23c3160db658a50a84496aee3b0577b",
+  "audit_notes_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-003-astra/audit-notes.md",
+  "client": {
+    "model": "gpt-6-astra",
+    "name": "codex",
+    "version": "codex-cli 0.158.0-alpha.2.1"
+  },
+  "generated_at": "2026-09-26T21:41:26.126341+00:00",
+  "profile": "consistency",
+  "schema_version": "change-audit-manifest-v1",
+  "specs": [
+    {
+      "hash": "d6a10bef3934ba0502b9c042f21b3d2d051471101638dcec65fcb8d62efddcc1",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-003-astra/inputs/specs/runtime-contract.md"
+    },
+    {
+      "hash": "6400c2c88950913334d4c676fb7241a0cc7a2278634e3a96d75233ccf4c8151e",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-003-astra/inputs/specs/compatibility.md"
+    },
+    {
+      "hash": "744576f2e5bc44375f1261d714dcedc1719f6d48c214a1c67040d51464355f47",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-003-astra/inputs/docs/operations.md"
+    },
+    {
+      "hash": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b",
+      "path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-audit-003-astra/inputs/contracts/tickerd.runtime-capabilities.v1.json"
+    }
+  ]
+}

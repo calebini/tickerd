@@ -1,0 +1,57 @@
+{
+  "status": "audit_completed",
+  "workflow": "audit-change",
+  "profile": "consistency",
+  "client": "codex",
+  "model": "gpt-5.6-sol",
+  "reasoning_effort": "medium",
+  "timeout_seconds": 360,
+  "reviewer_passes": 1,
+  "client_command": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+  "client_version": "codex-cli 0.158.0-alpha.2.1",
+  "files": [
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/runtime-contract.md",
+      "staged_path": "inputs/specs/runtime-contract.md",
+      "sha256": "fe8a187586f40672e3625ba21b85d50564368e4c98a3d4ad10bf8c06077e2b95"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/compatibility.md",
+      "staged_path": "inputs/specs/compatibility.md",
+      "sha256": "33a5805de259f186633a0fd50a213bd77435d93898de958d374450bdc844601e"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/docs/operations.md",
+      "staged_path": "inputs/docs/operations.md",
+      "sha256": "d1a33b41333fd18bdd1457651f63f57748874596f24d3be2cbe29f9e3b917b32"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/contracts/tickerd.runtime-capabilities.v1.json",
+      "staged_path": "inputs/contracts/tickerd.runtime-capabilities.v1.json",
+      "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b"
+    },
+    {
+      "staged_path": "audit-notes.md",
+      "sha256": "e2cc05777287d7a434fefdcfd87b88cd285cea1bb4c16ab2b30564f1c12ad58d"
+    },
+    {
+      "staged_path": "run-audit.sh",
+      "sha256": "2c27cbe5e19929fdbdb58135e91b8561d674fdf72478a976697b754f2ba0cfce"
+    }
+  ],
+  "synthesis_receipt": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/whetstone_runs/robustness-spec-synthesis-001/validation.json",
+  "execution_result": {
+    "verdict": "needs_revision",
+    "report": "change_audit/change_audit_report.json",
+    "feedback_counts": {
+      "blocker": 0,
+      "major": 1,
+      "minor": 0,
+      "nit": 0
+    },
+    "review_feedback_produced": true,
+    "source_hashes_unchanged": true,
+    "assessment": "assessment.md",
+    "payload_approval": "User explicitly approved these revised post-synthesis snapshots and new audit notes for one SOL 5.6 reviewer-only pass."
+  }
+}

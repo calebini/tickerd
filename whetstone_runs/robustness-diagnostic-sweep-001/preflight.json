@@ -1,0 +1,28 @@
+{
+  "status": "local_checks_passed",
+  "live_model_calls": 0,
+  "configuration_validation_errors": [],
+  "profiles": [
+    "structural_integrity",
+    "determinism",
+    "operability"
+  ],
+  "profile_budgets": {
+    "structural_integrity": 1,
+    "determinism": 1,
+    "operability": 1
+  },
+  "reviewer_model": "gpt-5.6-sol",
+  "reviewer_timeout_seconds": 360,
+  "source_hashes_match_passing_audit": true,
+  "draft_matches_runtime_snapshot": true,
+  "reference_paths": [
+    "inputs/specs/compatibility.md",
+    "inputs/docs/operations.md",
+    "inputs/contracts/tickerd.runtime-capabilities.v1.json",
+    "sweep-notes.md"
+  ],
+  "builtin_rubric_sha256": "ddcdfed1b43763d4562febdf6e85fbc0178afb91a737662722ea565d039376fe",
+  "reasoning_effort_source": "Whetstone Codex client explicitly sets medium",
+  "output_directory_exists": false
+}

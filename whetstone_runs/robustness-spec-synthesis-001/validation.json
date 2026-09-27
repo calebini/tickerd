@@ -1,0 +1,41 @@
+{
+  "status": "local_checks_passed",
+  "independent_recheck": "not_run",
+  "files": [
+    {
+      "path": "specs/runtime-contract.md",
+      "audited_sha256": "d6a10bef3934ba0502b9c042f21b3d2d051471101638dcec65fcb8d62efddcc1",
+      "synthesis_sha256": "fe8a187586f40672e3625ba21b85d50564368e4c98a3d4ad10bf8c06077e2b95",
+      "changed_sections": [
+        "Durable File Event Storage",
+        "Robustness Acceptance Checks",
+        "Safety Gate",
+        "Shutdown",
+        "Terminal Reporting Order",
+        "preamble"
+      ]
+    },
+    {
+      "path": "specs/compatibility.md",
+      "audited_sha256": "6400c2c88950913334d4c676fb7241a0cc7a2278634e3a96d75233ccf4c8151e",
+      "synthesis_sha256": "33a5805de259f186633a0fd50a213bd77435d93898de958d374450bdc844601e",
+      "changed_sections": [
+        "Compatibility Tests",
+        "Robustness Revision (Accepted, Pending Implementation)"
+      ]
+    },
+    {
+      "path": "docs/operations.md",
+      "audited_sha256": "744576f2e5bc44375f1261d714dcedc1719f6d48c214a1c67040d51464355f47",
+      "synthesis_sha256": "d1a33b41333fd18bdd1457651f63f57748874596f24d3be2cbe29f9e3b917b32",
+      "changed_sections": [
+        "Planned Robustness Revision"
+      ]
+    }
+  ],
+  "compact_record_combinations": 6,
+  "compact_record_max_utf8_bytes_including_lf": 179,
+  "unrelated_sections_preserved": true,
+  "v1_descriptor_unchanged": true,
+  "runtime_code_unchanged": true
+}

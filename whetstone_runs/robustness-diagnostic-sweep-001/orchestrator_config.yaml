@@ -1,0 +1,53 @@
+spec_path: ./spec.md
+history_path: ./spec.history.md
+rounds_dir: ./rounds
+declaration_path: ./convergence_declaration.md
+workflow: standard
+
+clients:
+  reviewer:
+    name: codex
+    command: /Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex
+    version: 0.158.0-alpha.2.1
+    model: gpt-5.6-sol
+  # Unused by diagnostic-sweep; fail closed if an Editor is invoked accidentally.
+  editor:
+    name: codex
+    command: /usr/bin/false
+    version: not-invoked
+    model: gpt-5.6-sol
+
+review:
+  mode: horizontal
+  profile_set: stateful_system
+  budget_exhaustion_policy: hard
+  profile_budgets:
+    structural_integrity: 1
+    determinism: 1
+    operability: 1
+
+convergence:
+  enabled: false
+
+timeouts:
+  reviewer_seconds: 360
+  editor_seconds: 1
+
+reference_context:
+  files:
+    compatibility:
+      path: ./inputs/specs/compatibility.md
+      role: normative_compatibility
+      required: true
+    operations:
+      path: ./inputs/docs/operations.md
+      role: explanatory_operations
+      required: true
+    v1_capability:
+      path: ./inputs/contracts/tickerd.runtime-capabilities.v1.json
+      role: frozen_compatibility_baseline
+      required: true
+    sweep_notes:
+      path: ./sweep-notes.md
+      role: operator_review_scope
+      required: true

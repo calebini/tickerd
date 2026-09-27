@@ -1,0 +1,393 @@
+--- before/specs/runtime-contract.md
++++ after/specs/runtime-contract.md
+@@ -10,9 +10,10 @@
+ 
+ For a v2 implementation, `contracts/tickerd.runtime-capabilities.v2.json` and its
+ matching packaged copy will be the machine-readable authority. They must carry
+-the inherited v1 guarantees listed in `specs/compatibility.md`, including the
+-exact governed-operation vocabulary. References to v1 below identify inherited
+-baseline guarantees, not permission to certify v2 behavior with a v1 descriptor.
++the existing guarantees listed in `specs/compatibility.md`, including the
++exact governed-operation vocabulary. That document distinguishes frozen v1
++descriptor claims from existing prose guarantees such as cycle identity.
++References to v1 below do not permit certifying v2 behavior with a v1 descriptor.
+ 
+ ## Clock
+ 
+@@ -44,10 +45,30 @@
+ 
+ ```text
+ reconcile_boundary_ms = floor(now_ms / reconcile_interval_ms) * reconcile_interval_ms
+-reconcile_due = reconcile_boundary_ms > last_reconcile_boundary_ms
++reconcile_due = last_reconcile_boundary_ms is unset or reconcile_boundary_ms > last_reconcile_boundary_ms
+ ```
+ 
+ At most one due reconcile cadence is represented per main loop iteration. Missed reconcile intervals collapse into the latest due boundary and must not be replayed as a burst.
++
++The kernel owns `last_reconcile_boundary_ms` as in-memory state for one daemon
++run, initially unset. Select the boundary once from `actual_start_ts` for that
++cycle; a long cycle does not select a second boundary. On the first eligible
++cycle of a new run, the current boundary is due. The checkpoint is not persisted
++or restored across restarts and is not a consumer work-completion cursor.
++
++When due, reconciliation requires `max_reconcile_batches_per_tick` successful
++calls, each with `max_batches=1`. Stop the sequence on a failed result, exception,
++or observed shutdown. Advance the checkpoint to the selected boundary immediately
++after the final required successful return, before subsequent reporting, even if
++earlier processing failed or shutdown arrived during that final call. Do not
++advance it for a failed, skipped, or partially completed reconciliation sequence.
++A later failure elsewhere in the cycle does not roll the checkpoint back.
++
++After an unsuccessful sequence, the next eligible cycle selects the latest
++boundary again: retry the same boundary if it is still current, or collapse to
++the newer one if time advanced. A backward wall-clock adjustment does not lower
++an established checkpoint. Restart may repeat a previously reconciled boundary;
++consumer adapters own tolerance of repeated or partial reconciliation effects.
+ 
+ ## Cycle Identity
+ 
+@@ -77,6 +98,33 @@
+ `observe_only` lets adapters inspect work without side effects. The kernel calls the processor with `side_effects_allowed=False`; adapters must honor that flag.
+ 
+ `suspended` blocks work in the kernel before invoking the processor.
++
++### Cycle Completion
++
++A full cycle completes mode reading, discovery, handling of all discovered items,
++and every due reconciliation batch without shutdown interruption or terminal
++failure. A returned `BLOCKED` processing result is not a failure. Runtime-mode
++`suspended` still performs discovery and due reconciliation, but marks discovered
++items blocked without invoking the processor. It is distinct from safety-stop
++suspension, which runs no cycles.
++
++| Outcome | Successful-cycle identity and health | Consecutive-failure count |
++| --- | --- | --- |
++| Full `active` cycle with no failed processing or reconcile result | Record this cycle; set `UP` and clear the failure reason | Reset to zero |
++| Full `observe_only` cycle with no failed result; processors receive `side_effects_allowed=False` | Same success treatment | Reset to zero |
++| Full runtime-mode `suspended` cycle with successful discovery and any due reconciliation | Same success treatment, even when all items are blocked | Reset to zero |
++| Any of these modes with no discovered work | Same success treatment if any due reconciliation succeeds | Reset to zero |
++| Adapter exception or failed processing/reconcile result, including during interrupted shutdown | Retain prior successful identity; record failure; `DEGRADED` unless terminal handling requires `DOWN` | Increment once per cycle |
++| Shutdown-interrupted cycle with no adapter failure | Retain prior successful identity; terminal health is `DOWN` | Preserve count |
++| Safety stop or infrastructure termination | Retain prior successful identity; terminal health is `DOWN` | Does not itself increment or reset count |
++
++Terminal handling overrides success when a sink or ownership failure occurs while
++finishing a cycle; that cycle must not be committed as successful. Completing all
++adapter work alone is insufficient. Mode-specific intentional blocking and empty
++discovery are not interruptions. Failure classification takes precedence over
++interruption; reaching the fatal threshold triggers the terminal rules below.
++Health `UP` therefore means the allowed cycle completed successfully, not that
++side effects occurred or that all discovered work was processed.
+ 
+ ## Health and Readiness
+ 
+@@ -172,6 +220,9 @@
+ diagnostic if terminal event evidence could not be written. The triggering failed
+ write counts as the attempt for that sink. A failure of an independent sink must
+ not prevent the remaining independent cleanup actions.
++
++A later cleanup failure uses the separate Cleanup Failure Evidence allowance;
++it does not permit another terminal event fallback or a retry of failed stderr.
+ 
+ Terminal diagnostics identify the initiating failure and any reporting failures.
+ Stderr failure causes no further reporting. Publication is best effort: if the
+@@ -210,9 +261,44 @@
+ repeated by this sequence. For an initiating event failure, skip the event retry
+ but still attempt health before stderr. Reporting must describe failures known at
+ construction time, not predict later failures. Cleanup failures discovered after
+-reporting may change the final exit result; they do not reset reporting budgets
+-or require rewriting already-published evidence. Acquisition failure must still
+-respect the prohibition on overwriting another owner's health surface.
++reporting may change the final exit result. They use the separate bounded cleanup
++diagnostic below; they do not reset terminal reporting budgets or require rewriting
++already-published evidence. Acquisition failure must still respect the prohibition
++on overwriting another owner's health surface.
++
++### Cleanup Failure Evidence
++
++Keep terminal health/event reporting before ownership release. Attempt each
++independent cleanup action even if another fails. After all cleanup attempts, if
++any failed, attempt one process-local stderr cleanup diagnostic, unless stderr
++already failed earlier in this termination path. Never reopen, retry, or write
++health/event sinks after release to report cleanup failure. This rule also applies
++to cleanup after safety suspension ends and to partial-acquisition cleanup failures
++reported by a lock backend; the backend must preserve that failure classification
++when propagating the acquisition exception.
++
++The diagnostic has exactly the following fields and order, no separator
++whitespace, and one trailing LF:
++
++```json
++{"event":"cleanup_failure","reason":"ownership_release_failed","state":"DOWN","readiness":false,"exit_status":"nonzero"}
++```
++
++Use `ownership_release_failed` for lock/lease release failure and `cleanup_failed`
++for other cleanup failures. Report the first observed cleanup failure if several
++occur. The record identifies a cleanup failure and the final nonzero exit; it
++does not replace an earlier, higher-precedence primary reason or the selected
++safety action. It contains no consumer data, identifiers, or exception text.
++
++This is one additional stderr attempt, separate from the at-most-one terminal
++event fallback. A previous successful stderr fallback does not consume this
++cleanup allowance; a previous stderr failure suppresses it. Failure of the cleanup
++diagnostic is not retried and creates no additional reporting. With no cleanup
++failure, no cleanup diagnostic is emitted. Thus there are at most two stderr
++records per termination path, each bounded by `terminal_stderr_max_bytes`, for a
++combined bound of twice that budget. Both cleanup variants fit the existing
++179-byte minimum. Successful stderr delivery is best effort; if it fails, the
++nonzero exit remains the available signal. No stronger persistence is promised.
+ 
+ ## Safety Gate
+ 
+@@ -289,7 +375,14 @@
+ and retained output rather than serialize an unlimited consumer object before
+ measuring it.
+ 
+-`terminal_stderr_max_bytes` bounds the entire UTF-8 fallback record, including its
++These are safety and size requirements, not a canonical detailed-evidence format.
++Implementations must document finite traversal limits, supported types, omission
++markers, and retention rules, and verify them with cyclic, deep, unsupported,
++multibyte, and over-budget inputs. Consumers must not depend on optional facts'
++ordering, exact omission-marker text, or byte-identical detailed diagnostics
++across implementations. The compact stderr encodings remain exact contracts.
++
++`terminal_stderr_max_bytes` bounds each entire UTF-8 stderr record, including its
+ newline, identifiers, reasons, and reporting failures. If the detailed record does
+ not fit, use the mandatory compact encoding below. Identifiers and consumer
+ details are omitted in that fallback; this is an explicit exception to the full
+@@ -307,9 +400,10 @@
+ `outcome` is the selected safety action (`suspend` or `terminate_nonzero`), or
+ `terminate_nonzero` for other terminal failures. The failure list contains only
+ the applicable codes shown above, in health-then-event order; event failure is
+-always present when stderr is attempted. All compact values are runtime-owned
+-ASCII literals. The record shown is the longest legal combination: **179 UTF-8
+-bytes including LF**. Thus configuration must accept budgets of 179 bytes or more
++always present when this terminal fallback is attempted. The separate cleanup
++diagnostic above does not require an event-sink failure. All compact values are
++runtime-owned ASCII literals. The record shown is the longest legal combination:
++**179 UTF-8 bytes including LF**. Thus configuration must accept budgets of 179 bytes or more
+ and reject smaller values before startup. There is no additional 512-byte floor.
+ If shutdown overrides a pending suspension, the compact record retains its
+ selected safety outcome; it does not claim to encode the final process exit.
+@@ -399,6 +493,27 @@
+ one current update; they are not replayed as a burst. Maintenance alone does not
+ generate durable per-tick event records.
+ 
++Each maintenance stream uses a monotonic deadline anchored to successful completion
++of its operation. Successful return from ownership acquisition, which includes
++initial owner-metadata publication, establishes the heartbeat anchor; completion
++of the successful startup health write establishes the health anchor. The first
++deadline is that anchor plus the stream's configured interval. Any successful
++nonterminal immediate health publication also replaces the health anchor, so a
++separate periodic write is unnecessary until a full interval passes without
++publication. Terminal entry disables periodic health scheduling.
++
++At a safe boundary, observe shutdown first. Otherwise, service a due heartbeat
++before health, then check shutdown and maintenance again before starting an adapter
++call. Combine a due health update with an immediate health trigger at that boundary
++into one write. After a successful write, set that stream's next deadline to its
++monotonic completion time plus its interval; do not advance from an old scheduled
++deadline or replay missed periods. For example, with interval 10 and initial anchor
++0, a delayed write completing at 35 sets the next deadline to 45. A failed write
++does not establish a new anchor or schedule a retry: apply ownership or sink failure
++handling. Coincident heartbeat failure prevents normal health publication and
++starts terminal reporting instead. Safety suspension disables health scheduling
++after its one terminal attempt but preserves heartbeat scheduling by these rules.
++
+ The runtime does not introduce concurrent calls to adapters, leases, or sinks to
+ meet these targets. A blocking callback can delay maintenance. Consumers must
+ bound callback durations and leave sufficient margin between maintenance
+@@ -434,6 +549,15 @@
+ - Successful, failed, then successful cycles yield `UP`, `DEGRADED`, then `UP`,
+   with transition evidence; adapter exceptions degrade health and preserve the
+   prior successful-cycle identity.
++- Cover each cycle-completion table row after a recoverable failure, in all three
++  runtime modes, with empty/nonempty discovery and due/not-due reconciliation.
++  Blocked items alone do not fail a cycle. Verify identity, failure reason, health,
++  and counter updates; safety suspension never creates a successful cycle.
++- With multiple reconciliation batches, check success, failed return, exception,
++  skipping, and shutdown during both an intermediate and final batch. Only full
++  reconciliation success advances its checkpoint, even if processing failed;
++  later reporting failure does not undo it. Verify same-boundary retries,
++  collapse to a newer boundary, backward clock movement, and unset state on restart.
+ - Shutdown during idle waiting starts no cycle; shutdown during an adapter call
+   starts no subsequent adapter call. Grace expiry returns nonzero once the call
+   finishes, and ownership is held throughout the drain.
+@@ -460,12 +584,19 @@
+ - Invalid gate decisions fail closed; circular/deep facts and oversized reasons
+   preserve valid stop outcomes and yield bounded evidence. Final stderr bytes,
+   including multibyte text, escapes, and the newline, never exceed the budget.
++  Exercise the implementation's documented traversal and retention limits without
++  requiring canonical detailed JSON or shared omission-marker text.
+ - Enumerate every legal compact-record combination and verify the maximum is
+   179 bytes including LF. Accept budgets of 179 and 300 bytes, reject 178 before
+   startup, and keep both reason/facts JSON values within their own budget.
+ - Long tick waits still service configured maintenance targets. Slow synchronous
+   calls exercise the documented delay behavior; completion snapshots use current
+   publication time. Clock adjustments do not extend elapsed-time deadlines.
++- Deterministic monotonic-clock checks cover initial acquisition/startup anchors,
++  immediate health writes resetting only the health deadline, delayed completion
++  scheduling from completion time, and coincident tick/heartbeat/health triggers.
++  Verify heartbeat-first service, collapsed periods, shutdown priority, and no
++  rescheduling after failed writes or terminal health publication.
+ - Safety suspension without a test cycle limit retains ownership and refreshes
+   its heartbeat without repeated health/event writes until shutdown; renewal
+   failure terminates nonzero.
+@@ -479,6 +610,13 @@
+ - Real file-lock contention preserves singleton ownership, and failure of initial
+   owner publication releases the lock even while its exception traceback is held.
+   Cleanup failures do not skip signal-handler restoration.
++- Inject ownership-release and other cleanup failures after terminal reporting,
++  including requested shutdown and safety suspension/termination. Verify nonzero
++  exit and one cleanup stderr record describing the first cleanup failure, with
++  no health/event writes after release. Exercise a prior successful fallback,
++  prior failed stderr, multiple cleanup failures, and failure of the cleanup
++  record itself: at most two stderr attempts, no retry after stderr failure, each
++  record within its byte budget. With successful cleanup, emit no cleanup record.
+ 
+ Use deterministic clocks and injected failures for state transitions, plus process
+ integration checks for signal handling and file ownership. Existing adapter and
+--- before/specs/compatibility.md
++++ after/specs/compatibility.md
+@@ -71,6 +71,8 @@
+ | Define ordinary sink failures as immediately terminal | Make infrastructure failure policy explicit; consumers must not rely on adapter retry thresholds for sink recovery. |
+ | Interrupt waiting, stop between adapter calls, and define cooperative shutdown grace | Establish observable partial-cycle and shutdown behavior that requires consumer migration checks. |
+ | Activate maintenance intervals and use publication-time health timestamps | Establish write frequency and freshness semantics; preserve serialized callbacks and document synchronous-call limits. |
++| Define cycle completion, reconciliation checkpoints, and maintenance anchors | Make the planned v2 state transitions and scheduling testable; do not add durable checkpoint storage or concurrent callbacks. |
++| Report exit-changing cleanup failures through bounded process-local stderr | Add one cleanup-only diagnostic allowance without retrying failed sinks or writing shared health/event surfaces after release. |
+ 
+ Ship the combined revision under the new capability identity
+ `tickerd.runtime-capabilities.v2`. This identity is reserved by this specification;
+@@ -81,7 +83,7 @@
+ 
+ V2 is the authority for its own implementation. Its future root descriptor at
+ `contracts/tickerd.runtime-capabilities.v2.json` and matching packaged copy must
+-explicitly include these inherited v1 guarantees:
++explicitly include these existing runtime guarantees:
+ 
+ - Event-summary filtering and bounded durable storage, including positive
+   retention limits, deterministic rotation, and fail-closed oversized records.
+@@ -97,6 +99,13 @@
+   safety reporting, with no recursive failure emission or per-tick idle evidence
+   during safety suspension.
+ 
++Cycle identity is an existing normative prose guarantee in the runtime contract,
++not a claim enumerated in the frozen v1 descriptor. Carry it forward and make it
++explicit in v2; do not describe it as newly introduced behavior or retrospectively
++add it to v1's machine-readable claims. The other existing claim families listed
++above are enumerated by the frozen descriptor. A retained v1 path must still
++preserve its existing prose identity rules as well as its advertised claims.
++
+ The v2 descriptor must additionally state the revised health recovery, reporting
+ order/encoding, shutdown precedence, ordinary infrastructure-failure policy, and
+ maintenance timing rules. It must not delegate its token authority or certification
+@@ -105,10 +114,57 @@
+ covers configuration validation, partial-cycle shutdown, and explicit failure and
+ maintenance semantics; it does not depend on the discarded 512-byte cutoff.
+ 
++### V2 Descriptor Definition
++
++Use the existing `tickerd.capability-descriptor.v1` document schema for the proposed
++v2 capability; a capability revision does not itself change the descriptor format.
++Retain the frozen descriptor's top-level structure, public Python API metadata,
++case-sensitive matching flag, incompatible-change flag, and lexicographic claim-ID
++ordering. Change `capability_id` to `tickerd.runtime-capabilities.v2`. Each claim
++has an `id` and a nonempty `summary` faithful to the normative section mapped below;
++summary wording need not match the frozen v1 wording. Claim IDs must be unique.
++
++Retain the `safety_gate` object's default, outcomes, exception behavior, operation
++order, exhaustive vocabulary, and terminal-reporting attempt limits exactly from
++v1. Those limits govern safety-stop reporting; v2's separate cleanup allowance is
++specified by `cleanup_failure_evidence` and does not increase safety-stop attempts.
++The required v2 claim inventory is:
++
++| Claim ID | Normative runtime-contract sections |
++| --- | --- |
++| `bounded_durable_event_file_storage` | Durable File Event Storage |
++| `cleanup_failure_evidence` | Cleanup Failure Evidence; Shutdown |
++| `collapsed_reconciliation_cadence` | Reconcile Cadence, including checkpoint lifetime and advancement |
++| `cooperative_shutdown` | Shutdown, including completed calls and precedence |
++| `cycle_completion` | Cycle Completion; Fatal Threshold |
++| `cycle_identity` | Cycle Identity (existing prose guarantee) |
++| `failure_propagation_and_fatal_threshold` | Fatal Threshold; Ordinary Sink Failures |
++| `generic_pre_cycle_safety_stop` | Safety Gate; Completed Calls and Pending Shutdown |
++| `health_and_readiness_transitions` | Health and Readiness; Cycle Completion |
++| `maintenance_cadence` | Maintenance Cadence |
++| `meaningful_or_verbose_event_summaries` | Event Emission |
++| `ordinary_sink_failure_termination` | Ordinary Sink Failures |
++| `runtime_modes` | Runtime Modes; Cycle Completion |
++| `singleton_ownership_heartbeat` | Singleton Ownership; Maintenance Cadence |
++| `terminal_reporting_bounds` | Terminal Reporting Order; Safety Gate; Cleanup Failure Evidence |
++| `tick_cadence_no_burst_catchup` | Tick Cadence |
++
++The complete required inventory is these sixteen IDs, sorted lexicographically
++in the artifact; adding another capability claim requires a corresponding
++specification change.
++This definition constrains implementation authors without publishing or activating
++an unreleased descriptor. Root and packaged copies must be byte-identical, and
++the public API must expose their parsed content with the declared ordering.
++Conformance tests must check this fixed inventory, inherited safety metadata, and
++the associated behavior; comparing two implementation-generated copies alone
++does not establish conformance. Detailed diagnostic normalization is tested for
++safe bounded behavior, not byte equality across implementations.
++
+ Before advertising v2, implementation work must:
+ 
+ - Add matching root and packaged v2 descriptors with the inherited guarantees
+-  and revised claims above; verify their operation vocabulary against frozen v1.
++  and revised claims above; verify the inventory against this specification and
++  their operation vocabulary against frozen v1.
+ - Update the public capability API and contract tests together. Exact matching
+   must never treat v1 and v2 as interchangeable; exposing v1 alongside v2 requires
+   a separately supported behavior path that still meets the v1 contract.
+--- before/docs/operations.md
++++ after/docs/operations.md
+@@ -27,6 +27,14 @@
+ 
+ - Successful recovery restores `UP`; recoverable adapter failures yield
+   `DEGRADED` with readiness retained until terminal shutdown.
++- Clean active, observe-only, and runtime-mode suspended cycles all count as
++  successful, including no-work cycles. Suspended mode still discovers work and
++  reconciles when due; it blocks processor calls. `UP` certifies completion of the
++  allowed cycle, not completed side effects or an empty work backlog.
++- Reconciliation checkpoints advance only after every required batch succeeds.
++  Failed/partial reconciliation is eligible again at the next cycle's latest
++  boundary. Checkpoints are run-local; restart may repeat a boundary. Adapters
++  must tolerate repeated and partially completed reconciliation.
+ - Ordinary event or health sink failures terminate immediately with a nonzero
+   result. The adapter fatal threshold does not provide sink retries.
+ - Shutdown wakes idle waiting and stops further adapter calls. The current
+@@ -44,6 +52,10 @@
+   delay maintenance. Choose callback timeouts and expiry margins together; a
+   stalled call cannot be made safe for an expiring lease by a short heartbeat
+   setting alone. In 0.2.0 these two interval settings are not honored.
++- Maintenance deadlines start from successful initial publication and reset from
++  successful write completion. Immediate health writes postpone the next periodic
++  health write. Delays collapse to one current update; simultaneous deadlines
++  service ownership before health, with shutdown taking priority.
+ - Completed-cycle health uses publication time. Snapshot freshness indicates
+   recent reporting, not recent successful work; inspect the last successful cycle
+   and failure state for work health.
+@@ -52,6 +64,12 @@
+   be written. Failed sinks are not retried. Stderr failure ends reporting only;
+   safety suspension retains ownership and maintains its heartbeat until shutdown
+   or ownership failure.
++- Cleanup failures cause nonzero exit and one additional process-local stderr
++  diagnostic after cleanup, unless stderr already failed. It names the first
++  cleanup failure and never writes health/events after ownership release. Collect
++  process stderr in the supervisor: earlier terminal evidence may precede this
++  final failure. Including the terminal fallback, at most two stderr records are
++  attempted, each within `terminal_stderr_max_bytes`; no failed stderr is retried.
+ - The mandatory compact stderr record requires at most 179 bytes including its
+   newline, so the revision accepts budgets of 179 bytes or more, including 300.
+   The earlier proposed 512-byte floor is removed. Oversized consumer details are
+@@ -103,6 +121,10 @@
+ 
+ Safety-stop reporting is bounded: one health write, one event write, and at most one stderr fallback when the event sink is unavailable.
+ 
++The planned v2 revision additionally permits the separate cleanup-failure stderr
++record described above when termination cleanup fails; it adds no safety-stop
++health or event attempt.
++
+ ## Health
+ 
+ Use `JsonFileHealthSink` when operations need a simple file health surface.

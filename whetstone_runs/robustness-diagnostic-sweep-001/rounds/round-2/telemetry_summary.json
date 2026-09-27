@@ -1,0 +1,21 @@
+{
+  "attempt_count": 1,
+  "by_client_role": {
+    "reviewer": {
+      "attempt_count": 1,
+      "missing_usage_attempts": 0,
+      "total_api_duration_ms": null,
+      "total_cost_usd": null,
+      "total_duration_ms": 57850,
+      "total_tokens": 26099
+    }
+  },
+  "generated_at": "2026-09-27T07:18:11.747600+00:00",
+  "missing_usage_attempts": 0,
+  "round_number": 2,
+  "total_api_duration_ms": null,
+  "total_cost_usd": null,
+  "total_duration_ms": 57850,
+  "total_tokens": 26099,
+  "warnings": []
+}

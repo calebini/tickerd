@@ -1,0 +1,84 @@
+{
+  "draft_hash": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731",
+  "feedback": [
+    {
+      "affected_sections": [
+        "Runtime Contract introduction",
+        "Compatibility Contract: Machine-Readable Authority",
+        "Compatibility Contract: Robustness Revision (Accepted, Pending Implementation)",
+        "Compatibility Contract: Compatibility Tests"
+      ],
+      "authority_impact": "blocker",
+      "baseline_severity": "blocker",
+      "claim": "The required v2 capability descriptor is designated as the future machine-readable authority, but its exact schema and authoritative content are not supplied, so an implementer must invent part of the public contract that implementation and compatibility tests are supposed to satisfy.",
+      "determinism_impact": "major",
+      "evidence": "The runtime contract names `contracts/tickerd.runtime-capabilities.v2.json` and its packaged copy as the machine-readable authority. The compatibility contract requires those artifacts to include inherited and revised claims, but specifies neither the complete descriptor document nor exact claim identifiers, field structure, schema version, ordering rules, or validation rules for v2. The only concrete descriptor supplied is the frozen v1 artifact, which explicitly cannot certify v2. Compatibility tests nevertheless require deterministic public identity and descriptor content that match implemented behavior.",
+      "feedback_id": "fb_structural_001",
+      "in_scope": true,
+      "invariant_violated": "artifact_integrity",
+      "issue_fingerprint": "06e618299280389fef1ab368251caeb1a04493866825188c055d44c4fa6c1538",
+      "issue_id": "iss_06e618299280389f",
+      "issue_type": "artifact_contract_gap",
+      "normalized_severity": "blocker",
+      "oscillation_key": null,
+      "recommended_change": "Add a normative proposed v2 descriptor, or an equally exact v2 descriptor schema and canonical claim table, defining every required field, claim identifier, ordering rule, validation constraint, root/packaged identity rule, and public API exposure rule. Make implementation and compatibility tests compare against that fixed contract rather than implementation-authored claims.",
+      "rubric_impact": "blocker",
+      "severity_rationale": "This is the required public authority artifact for the release. Without a fixed contract, independently valid implementations can publish different v2 descriptors and acceptance cannot distinguish conformance from an implementation redefining its own claims."
+    },
+    {
+      "affected_sections": [
+        "Runtime Contract introduction",
+        "Runtime Contract: Cycle Identity",
+        "Compatibility Contract: Robustness Revision (Accepted, Pending Implementation)",
+        "Frozen v1 capability descriptor"
+      ],
+      "authority_impact": "major",
+      "baseline_severity": "major",
+      "claim": "The documents disagree about whether cycle identity is an inherited v1 guarantee or a v2 requirement, leaving the v1/v2 compatibility boundary internally inconsistent.",
+      "determinism_impact": "minor",
+      "evidence": "The compatibility contract says the future v2 descriptor must include inherited v1 guarantees and lists `cycle identity` among them. The frozen machine-readable v1 descriptor, declared authoritative for v1, contains no cycle-identity claim. The runtime contract defines cycle identity and says references to v1 identify inherited baseline guarantees, but does not classify cycle identity as a new v2 addition. Because the compatibility contract also permits separately supported v1 and v2 behavior paths, this discrepancy affects what the v1 path is required to preserve.",
+      "feedback_id": "fb_structural_002",
+      "in_scope": true,
+      "invariant_violated": "version_lineage",
+      "issue_fingerprint": "21200529e0b7b1c02c7eae8c74aaae4095f59f522aea1fd97fe2c4407bf1afcd",
+      "issue_id": "iss_21200529e0b7b1c0",
+      "issue_type": "cross_spec_authority_conflict",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Classify cycle identity explicitly. If it is an existing v1 guarantee, add authoritative evidence that legitimately governs v1 without changing the frozen descriptor; otherwise label it as a v2 requirement and remove it from the inherited-v1 list. Add a compatibility test that enforces the chosen classification for separately exposed v1 and v2 paths.",
+      "rubric_impact": "major",
+      "severity_rationale": "The target v2 behavior remains inferable, but capability lineage and the obligations of a retained v1 path are not. This can produce materially different compatibility claims without preventing implementation of the v2 runtime itself."
+    },
+    {
+      "affected_sections": [
+        "Runtime Contract: Runtime Modes",
+        "Runtime Contract: Health and Readiness",
+        "Runtime Contract: Fatal Threshold",
+        "Runtime Contract: Robustness Acceptance Checks"
+      ],
+      "authority_impact": "minor",
+      "baseline_severity": "blocker",
+      "claim": "The contract does not define which mode-specific cycle outcomes qualify as a `successful full cycle`, even though that classification controls health recovery, last-success identity, and reset of the consecutive-failure count.",
+      "determinism_impact": "blocker",
+      "evidence": "Health becomes `UP` and clears its failure reason after a successful full cycle, and a successful full cycle resets the fatal count. Runtime mode `suspended` blocks processing inside a running cycle, while `observe_only` permits inspection without side effects, but the specification never states whether a clean cycle in either mode is a successful full cycle, an interrupted/non-successful cycle, or another classification. The acceptance checks cover failed/recovered and shutdown-interrupted cycles but do not cover these runtime-mode outcomes.",
+      "feedback_id": "fb_structural_003",
+      "in_scope": true,
+      "invariant_violated": "state_legality",
+      "issue_fingerprint": "fe447ba20d8e985c003e76d4b7f405ef160d3b7da051535d13bf2b6d7e638234",
+      "issue_id": "iss_fe447ba20d8e985c",
+      "issue_type": "state_transition_ambiguity",
+      "normalized_severity": "blocker",
+      "oscillation_key": null,
+      "recommended_change": "Define an exhaustive cycle-completion classification for `active`, `observe_only`, and runtime-mode `suspended`, including no-work and reconcile-due variants. For each class, state whether it updates `last successful cycle`, restores `UP`, clears the failure reason, and resets or preserves the fatal count. Add transition tests for each mode after a prior recoverable failure.",
+      "rubric_impact": "blocker",
+      "severity_rationale": "Core health and fatal-threshold state can diverge under ordinary legal modes. The missing classification directly controls required lifecycle transitions and prevents deterministic implementation of the state machine."
+    }
+  ],
+  "profile": "structural_integrity",
+  "reviewer": {
+    "model": "gpt-5.6-sol",
+    "name": "OpenAI Codex",
+    "version": "0.158.0-alpha.2.1"
+  },
+  "round_number": 1
+}

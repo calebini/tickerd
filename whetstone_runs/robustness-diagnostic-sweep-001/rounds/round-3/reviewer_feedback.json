@@ -1,0 +1,36 @@
+{
+  "draft_hash": "71237f29c70dcec8c567ff3354f16b98f82e9cf92e99027d8aca4b5967d37731",
+  "feedback": [
+    {
+      "affected_sections": [
+        "Terminal Reporting Order",
+        "Shutdown",
+        "Singleton Ownership",
+        "Robustness Acceptance Checks"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "major",
+      "claim": "The required one-shot terminal diagnostic can be finalized before fallible cleanup, after which a cleanup failure may change the primary reason and exit status without any required evidence channel reporting the actual terminal cause.",
+      "determinism_impact": "major",
+      "evidence": "Terminal Reporting Order requires health, event, and optional stderr reporting before cleanup is complete, then states that cleanup failures discovered after reporting may change the final exit result but do not require rewriting already-published evidence or resetting reporting budgets. Shutdown gives cleanup failure the highest terminal precedence, and Singleton Ownership requires release failure to produce a nonzero exit. Consequently, a timely requested shutdown can publish evidence consistent with a zero exit and later exit nonzero because ownership release or another cleanup action failed, while operators receive no required diagnostic identifying that failure. The acceptance checks require cleanup failures not to skip independent cleanup but do not verify that the final exit-changing cleanup failure remains observable.",
+      "feedback_id": "fb_r3_operability_001",
+      "in_scope": true,
+      "invariant_violated": "failure_handling",
+      "issue_fingerprint": "caa730b11743f032552e74008eeb90dd3a52a51adcc00dd716d22ecc7c3a5ff9",
+      "issue_id": "iss_caa730b11743f032",
+      "issue_type": "terminal_cleanup_failure_observability_gap",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Order all fallible cleanup actions whose failures can change the terminal reason or exit status before constructing the final event or stderr diagnostic, while retaining the initial internal DOWN/not-ready transition and any required health attempt. Alternatively, define one bounded post-cleanup evidence mechanism and its attempt budget. Add acceptance checks for ownership-release and other cleanup failures arising after timely requested shutdown, verifying that the final diagnostic identifies the cleanup failure and agrees with the nonzero exit without retrying a failed sink.",
+      "rubric_impact": "major",
+      "severity_rationale": "This does not prevent implementing the lifecycle, but it creates a material production-operability gap: a supervised process can exit nonzero with persisted terminal evidence describing a different outcome and no observable cause for the failure."
+    }
+  ],
+  "profile": "operability",
+  "reviewer": {
+    "model": "gpt-5.6-sol",
+    "name": "OpenAI Codex",
+    "version": "0.158.0-alpha.2.1"
+  },
+  "round_number": 3
+}
