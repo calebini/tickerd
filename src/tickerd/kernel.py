@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Callable
 from uuid import uuid4
 
 from .config import TickerdConfig
@@ -19,6 +19,14 @@ from .types import (
 
 class KernelFatalError(RuntimeError):
     pass
+
+
+class CycleInterrupted(Exception):
+    """An observed shutdown prevented the next adapter call."""
+
+
+class AdapterFailure(Exception):
+    """A guarded adapter call failed (distinct from infrastructure)."""
 
 
 class RuntimeKernel:
@@ -41,20 +49,25 @@ class RuntimeKernel:
         self.event_sink = event_sink
         self.trace_id = trace_id or str(uuid4())
         self.cycle_seq = 0
-        self.last_reconcile_boundary_ms = 0
+        self.last_reconcile_boundary_ms: int | None = None
         self.health_state = HealthState.DOWN
         self.is_ready = False
         self.first_successful_cycle = False
         self.last_successful_cycle_id: str | None = None
         self.last_failure_reason: str | None = None
+        self._cycle_summary: dict[str, Any] | None = None
 
     def startup(self, now: datetime) -> HealthSnapshot:
         causation_id = f"ROOT:STARTUP:{self.trace_id}"
-        self.event_sink.emit({"event": "startup", "step": "health_down", "trace_id": self.trace_id, "causation_id": causation_id})
+        self.event_sink.emit(
+            {"event": "startup", "step": "health_down", "trace_id": self.trace_id, "causation_id": causation_id}
+        )
         self.health_state = HealthState.DEGRADED
         self.is_ready = True
         snapshot = self._snapshot(now)
-        self.event_sink.emit({"event": "startup", "step": "ready_true", "trace_id": self.trace_id, "causation_id": causation_id})
+        self.event_sink.emit(
+            {"event": "startup", "step": "ready_true", "trace_id": self.trace_id, "causation_id": causation_id}
+        )
         return snapshot
 
     def shutdown(self, now: datetime, reason: str = "requested") -> HealthSnapshot:
@@ -73,118 +86,156 @@ class RuntimeKernel:
         )
         return self._snapshot(now)
 
-    def run_cycle(self, scheduled_tick_ts: datetime, actual_start_ts: datetime) -> dict[str, Any]:
+    def run_cycle(
+        self,
+        scheduled_tick_ts: datetime,
+        actual_start_ts: datetime,
+        *,
+        before_call: Callable[[], None] | None = None,
+        before_completion: Callable[[], None] | None = None,
+        defer_completion: bool = False,
+    ) -> dict[str, Any]:
+        """Execute serial calls; the runner may defer health/reporting until classification."""
         self.cycle_seq += 1
         cycle_id = f"{self.trace_id}:{self.cycle_seq}"
-        runtime_mode = self.mode_reader.read_mode()
-        causation_id = f"ROOT:{cycle_id}"
-        envelope = CycleEnvelope(
-            trace_id=self.trace_id,
-            cycle_id=cycle_id,
-            causation_id=causation_id,
-            scheduled_tick_ts=scheduled_tick_ts,
-            actual_start_ts=actual_start_ts,
-            runtime_mode=runtime_mode,
-        )
-
-        now_ms = datetime_to_ms(actual_start_ts)
-        do_reconcile, reconcile_boundary = reconcile_due(
-            now_ms,
+        boundary_check = before_call or (lambda: None)
+        do_reconcile, boundary = reconcile_due(
+            datetime_to_ms(actual_start_ts),
             self.config.reconcile_interval_ms,
             self.last_reconcile_boundary_ms,
         )
-        tick_drift_ms = int((actual_start_ts - scheduled_tick_ts).total_seconds() * 1000)
-
-        items = list(self.work_source.list_work_items(envelope, self.config.max_work_items_per_tick))
-        items_processed = 0
-        items_blocked = 0
-        items_failed = 0
-        health_transition: tuple[HealthState, HealthState] | None = None
-
-        side_effects_allowed = runtime_mode == RuntimeMode.ACTIVE
-        for item in items:
-            if runtime_mode == RuntimeMode.SUSPENDED:
-                items_blocked += 1
-                self.event_sink.emit(self._item_event("work_item_blocked", item.item_id, envelope, "SUSPENDED"))
-                continue
-
-            result = self.processor.process_work_item(
-                item,
-                envelope,
-                side_effects_allowed=side_effects_allowed,
-            )
-            if result.status == ProcessStatus.PROCESSED:
-                items_processed += 1
-            elif result.status == ProcessStatus.BLOCKED:
-                items_blocked += 1
-                self.event_sink.emit(
-                    self._item_event("work_item_blocked", item.item_id, envelope, result.reason or "BLOCKED")
-                )
-            elif result.status == ProcessStatus.FAILED:
-                items_failed += 1
-                self.event_sink.emit(self._item_event("work_item_failed", item.item_id, envelope, result.reason or "FAILED"))
-            else:
-                raise KernelFatalError(f"unknown process status: {result.status}")
-
-        reconcile_ok = True
-        reconcile_ran = False
-        if do_reconcile:
-            reconcile_ran = True
-            for _ in range(self.config.max_reconcile_batches_per_tick):
-                result = self.reconciler.reconcile(envelope, max_batches=1)
-                reconcile_ok = reconcile_ok and result.ok
-                if not result.ok:
-                    break
-            if reconcile_ok:
-                self.last_reconcile_boundary_ms = reconcile_boundary
-
-        cycle_success = items_failed == 0 and reconcile_ok
-        if cycle_success:
-            self.last_successful_cycle_id = cycle_id
-            self.last_failure_reason = None
-            if not self.first_successful_cycle:
-                health_transition = (self.health_state, HealthState.UP)
-                self.health_state = HealthState.UP
-                self.first_successful_cycle = True
-        else:
-            self.last_failure_reason = "cycle_failed"
-            if self.health_state == HealthState.UP:
-                health_transition = (self.health_state, HealthState.DEGRADED)
-                self.health_state = HealthState.DEGRADED
-
-        if health_transition is not None and health_transition[0] != health_transition[1]:
-            self.event_sink.emit(
-                {
-                    "event": "health_transition",
-                    "trace_id": self.trace_id,
-                    "cycle_id": cycle_id,
-                    "causation_id": causation_id,
-                    "from_state": health_transition[0].value,
-                    "to_state": health_transition[1].value,
-                    "is_ready": self.is_ready,
-                }
-            )
-
-        summary = {
+        summary: dict[str, Any] = {
             "event": "cycle_summary",
             "trace_id": self.trace_id,
             "cycle_id": cycle_id,
-            "causation_id": causation_id,
-            "runtime_mode": runtime_mode.value,
+            "causation_id": f"ROOT:{cycle_id}",
+            "runtime_mode": None,
             "scheduled_tick_ts": scheduled_tick_ts.isoformat(),
             "actual_start_ts": actual_start_ts.isoformat(),
-            "tick_drift_ms": tick_drift_ms,
-            "items_scanned": len(items),
-            "items_processed": items_processed,
-            "items_blocked": items_blocked,
-            "items_failed": items_failed,
-            "reconcile_ran": reconcile_ran,
-            "reconcile_boundary_ms": reconcile_boundary if reconcile_ran else None,
-            "cycle_success": cycle_success,
+            "tick_drift_ms": int((actual_start_ts - scheduled_tick_ts).total_seconds() * 1000),
+            "items_scanned": 0,
+            "items_processed": 0,
+            "items_blocked": 0,
+            "items_failed": 0,
+            "reconcile_ran": False,
+            "reconcile_boundary_ms": None,
+            "cycle_success": False,
+            "cycle_failed": False,
+            "interrupted": False,
+            "failure_reason": None,
         }
-        if self._should_emit_cycle_summary(summary):
-            self.event_sink.emit(summary)
+        self._cycle_summary = summary
+
+        def invoke(call: Callable[[], Any]) -> Any:
+            boundary_check()
+            try:
+                return call()
+            except Exception as exc:
+                raise AdapterFailure(type(exc).__name__) from exc
+
+        try:
+            mode = invoke(lambda: RuntimeMode(self.mode_reader.read_mode()))
+            summary["runtime_mode"] = mode.value
+            envelope = CycleEnvelope(
+                self.trace_id, cycle_id, f"ROOT:{cycle_id}", scheduled_tick_ts, actual_start_ts, mode
+            )
+            items = invoke(
+                lambda: list(self.work_source.list_work_items(envelope, self.config.max_work_items_per_tick))
+            )
+            summary["items_scanned"] = len(items)
+            for item in items:
+                boundary_check()
+                if mode == RuntimeMode.SUSPENDED:
+                    summary["items_blocked"] += 1
+                    self.event_sink.emit(self._item_event("work_item_blocked", item.item_id, envelope, "SUSPENDED"))
+                    continue
+
+                def process() -> tuple[ProcessStatus, str | None]:
+                    result = self.processor.process_work_item(
+                        item, envelope, side_effects_allowed=mode == RuntimeMode.ACTIVE
+                    )
+                    return ProcessStatus(result.status), result.reason
+
+                status, reason = invoke(process)
+                if status == ProcessStatus.PROCESSED:
+                    summary["items_processed"] += 1
+                elif status == ProcessStatus.BLOCKED:
+                    summary["items_blocked"] += 1
+                    self.event_sink.emit(
+                        self._item_event("work_item_blocked", item.item_id, envelope, reason or "BLOCKED")
+                    )
+                else:
+                    summary["items_failed"] += 1
+                    summary["cycle_failed"] = True
+                    summary["failure_reason"] = "cycle_failed"
+                    self.event_sink.emit(
+                        self._item_event("work_item_failed", item.item_id, envelope, reason or "FAILED")
+                    )
+            if do_reconcile:
+                for index in range(self.config.max_reconcile_batches_per_tick):
+                    boundary_check()
+                    summary["reconcile_ran"] = True
+                    summary["reconcile_boundary_ms"] = boundary
+                    ok = invoke(lambda: bool(self.reconciler.reconcile(envelope, max_batches=1).ok))
+                    if not ok:
+                        summary["cycle_failed"] = True
+                        summary["failure_reason"] = "cycle_failed"
+                        break
+                    if index == self.config.max_reconcile_batches_per_tick - 1:
+                        # Interpret the final returned result before observing pending shutdown.
+                        self.last_reconcile_boundary_ms = boundary
+            (before_completion or boundary_check)()
+        except CycleInterrupted:
+            summary["interrupted"] = True
+        except AdapterFailure as exc:
+            summary["cycle_failed"] = True
+            summary["failure_reason"] = str(exc)
+        summary["cycle_success"] = not summary["cycle_failed"] and not summary["interrupted"]
+        if not defer_completion:
+            self.finish_cycle(summary)
         return summary
+
+    def finish_cycle(self, summary: dict[str, Any], publish_health: Callable[[], None] | None = None) -> None:
+        """Commit success only if the cycle's reporting/publication succeeds."""
+        previous = (
+            self.health_state,
+            self.last_successful_cycle_id,
+            self.last_failure_reason,
+            self.first_successful_cycle,
+        )
+        if summary["cycle_success"]:
+            self.health_state = HealthState.UP
+            self.last_successful_cycle_id = summary["cycle_id"]
+            self.last_failure_reason = None
+            self.first_successful_cycle = True
+        elif summary["cycle_failed"]:
+            self.health_state = HealthState.DEGRADED
+            self.last_failure_reason = summary["failure_reason"]
+        try:
+            if previous[0] != self.health_state:
+                self.event_sink.emit(
+                    {
+                        "event": "health_transition",
+                        "trace_id": self.trace_id,
+                        "cycle_id": summary["cycle_id"],
+                        "causation_id": summary["causation_id"],
+                        "from_state": previous[0].value,
+                        "to_state": self.health_state.value,
+                        "is_ready": self.is_ready,
+                    }
+                )
+            if self._should_emit_cycle_summary(summary):
+                self.event_sink.emit(dict(summary))
+            if publish_health is not None:
+                publish_health()
+        except BaseException:
+            (
+                self.health_state,
+                self.last_successful_cycle_id,
+                self.last_failure_reason,
+                self.first_successful_cycle,
+            ) = previous
+            raise
 
     def health_snapshot(self, now: datetime) -> HealthSnapshot:
         return self._snapshot(now)

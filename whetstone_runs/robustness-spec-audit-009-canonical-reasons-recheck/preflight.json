@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "checked_at": "2026-09-27T13:51:34.225951+00:00",
+  "source_commit": "1149d0ba400c35f698d06f368767405a2054a830",
+  "snapshots_match_committed_and_worktree_files": true,
+  "manifest_schema_valid": true,
+  "reviewer_prompt_rendered": true,
+  "shell_syntax_valid": true,
+  "client_version": "codex-cli 0.158.0-alpha.2.1",
+  "live_client_calls": 0,
+  "audit_output_exists": false
+}

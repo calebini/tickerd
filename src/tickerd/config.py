@@ -55,8 +55,12 @@ class TickerdConfig:
             "terminal_stderr_max_bytes": self.terminal_stderr_max_bytes,
         }
         for name, value in positive_fields.items():
-            if not isinstance(value, int) or value <= 0:
+            if type(value) is not int or value <= 0:
                 raise ConfigError(f"{name} must be a positive integer")
+        if self.safety_reason_max_bytes < 2:
+            raise ConfigError("safety_reason_max_bytes must be >= 2")
+        if self.terminal_stderr_max_bytes < 179:
+            raise ConfigError("terminal_stderr_max_bytes must be >= 179 (including newline)")
         if not isinstance(self.event_log_backup_count, int) or self.event_log_backup_count < 1:
             raise ConfigError("event_log_backup_count must be >= 1")
         try:

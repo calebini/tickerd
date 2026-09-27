@@ -2,18 +2,17 @@
 
 This file is normative for `tickerd` runtime behavior.
 
-The robustness requirements clarified on 2026-09-26 are accepted implementation
-targets for the planned v2 capability, not a claim that version 0.2.0 or its v1
-descriptor implements them. Existing explicit v1 guarantees remain the baseline;
-the new configuration and lifecycle requirements apply to the planned revision.
-See the acceptance checks below and `specs/compatibility.md` for release requirements.
+The robustness requirements reviewed in September 2026 define the v2 behavior
+implemented by version 0.3.0. Version 0.2.0 and its frozen v1 descriptor do not
+certify these changes. The implementation and its acceptance tests live in this
+repository; this document does not imply that a package has been published or
+that consumers have migrated.
 
-For a v2 implementation, `contracts/tickerd.runtime-capabilities.v2.json` and its
-matching packaged copy will be the machine-readable authority. They must carry
-the existing guarantees listed in `specs/compatibility.md`, including the
-exact governed-operation vocabulary. That document distinguishes frozen v1
-descriptor claims from existing prose guarantees such as cycle identity.
-References to v1 below do not permit certifying v2 behavior with a v1 descriptor.
+`contracts/tickerd.runtime-capabilities.v2.json` and its matching packaged copy
+are the machine-readable authority for v2. They carry the existing guarantees
+listed in `specs/compatibility.md`, including the exact governed-operation
+vocabulary. That document distinguishes frozen v1 descriptor claims from existing
+prose guarantees such as cycle identity. V1 cannot certify v2 behavior.
 
 ## Clock
 
@@ -242,7 +241,7 @@ Any runtime capability that claims bounded durable file storage must provide a s
 - deterministic rotation order
 - explicit behavior for a single event record larger than the configured byte budget
 
-Both v1 and the planned v2 require an oversized individual event record to fail
+Both v1 and v2 require an oversized individual event record to fail
 closed before writing a partial or unbounded record. That failure follows the
 event-sink write failure path and must not recursively emit additional records
 through the failed sink.
@@ -358,7 +357,7 @@ operation. V2 inherits v1's exhaustive governed adapter operation vocabulary:
 - `external_side_effect_permission`
 
 The descriptor for the implementation's advertised capability is the source of
-truth for this token vocabulary; the future v2 descriptor must reproduce these
+truth for this token vocabulary; the v2 descriptor must reproduce these
 tokens and their exhaustiveness explicitly. Prose labels such as work discovery,
 reconciliation, work processing, processor invocation, and side-effect permission
 are aliases for those exact tokens. Consumers may perform their own safety

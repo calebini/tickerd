@@ -3,6 +3,7 @@ from __future__ import annotations
 import time
 from datetime import UTC, datetime
 from math import floor
+from threading import Event
 from typing import Protocol
 
 
@@ -13,6 +14,12 @@ class Clock(Protocol):
     def sleep(self, seconds: float) -> None:
         """Sleep for at most seconds."""
 
+    def monotonic(self) -> float:
+        """Return elapsed seconds unaffected by wall-clock adjustments."""
+
+    def wait(self, seconds: float, wake: Event) -> None:
+        """Wait at most seconds, returning promptly when wake is set."""
+
 
 class SystemClock:
     def now(self) -> datetime:
@@ -20,6 +27,12 @@ class SystemClock:
 
     def sleep(self, seconds: float) -> None:
         time.sleep(max(0.0, seconds))
+
+    def monotonic(self) -> float:
+        return time.monotonic()
+
+    def wait(self, seconds: float, wake: Event) -> None:
+        wake.wait(max(0.0, seconds))
 
 
 def datetime_to_ms(value: datetime) -> int:
@@ -41,10 +54,10 @@ def reconcile_boundary_ms(now_ms: int, reconcile_interval_ms: int) -> int:
 def reconcile_due(
     now_ms: int,
     reconcile_interval_ms: int,
-    last_reconcile_boundary_ms: int,
+    last_reconcile_boundary_ms: int | None,
 ) -> tuple[bool, int]:
     boundary = reconcile_boundary_ms(now_ms, reconcile_interval_ms)
-    return boundary > last_reconcile_boundary_ms, boundary
+    return last_reconcile_boundary_ms is None or boundary > last_reconcile_boundary_ms, boundary
 
 
 def next_scheduled_tick_after_cycle_end(cycle_end_ms: int, tick_interval_ms: int) -> int:

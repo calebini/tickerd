@@ -40,6 +40,7 @@ class FakeClock:
     def __init__(self, start: datetime) -> None:
         self.current = start
         self.sleeps: list[float] = []
+        self.origin = start
 
     def now(self) -> datetime:
         return self.current
@@ -47,6 +48,13 @@ class FakeClock:
     def sleep(self, seconds: float) -> None:
         self.sleeps.append(seconds)
         self.current += timedelta(seconds=seconds)
+
+    def monotonic(self) -> float:
+        return (self.current - self.origin).total_seconds()
+
+    def wait(self, seconds: float, wake: object) -> None:
+        if not wake.is_set():
+            self.sleep(seconds)
 
 
 class MemoryAdapter:
@@ -141,13 +149,13 @@ class FailSafetyStopEventSink(ListEventSink):
         super().emit(record)
 
 
-class FailAfterFirstHealthSink(MemoryHealthSink):
+class FailTerminalHealthSink(MemoryHealthSink):
     def __init__(self) -> None:
         super().__init__()
         self.failures = 0
 
     def write(self, snapshot: HealthSnapshot) -> None:
-        if self.snapshots:
+        if snapshot.state == HealthState.DOWN:
             self.failures += 1
             raise OSError("health sink unavailable")
         super().write(snapshot)
@@ -180,14 +188,14 @@ def test_cadence_and_no_burst_overrun_helpers() -> None:
 
 
 def test_capability_descriptor_public_api_exact_identity_and_ordering() -> None:
-    assert RUNTIME_CAPABILITY_ID == "tickerd.runtime-capabilities.v1"
+    assert RUNTIME_CAPABILITY_ID == "tickerd.runtime-capabilities.v2"
     assert RUNTIME_CAPABILITY_DESCRIPTOR["capability_id"] == RUNTIME_CAPABILITY_ID
     assert require_runtime_capability(RUNTIME_CAPABILITY_ID)["capability_id"] == RUNTIME_CAPABILITY_ID
     claim_ids = [claim["id"] for claim in RUNTIME_CAPABILITY_DESCRIPTOR["claims"]]
     assert claim_ids == sorted(claim_ids)
 
     try:
-        require_runtime_capability("tickerd.runtime-capabilities.v2")
+        require_runtime_capability("tickerd.runtime-capabilities.v1")
     except ValueError:
         pass
     else:
@@ -195,7 +203,9 @@ def test_capability_descriptor_public_api_exact_identity_and_ordering() -> None:
 
 
 def test_capability_descriptor_claims_match_contract_tokens() -> None:
-    operations = tuple(RUNTIME_CAPABILITY_DESCRIPTOR["safety_gate"]["governed_adapter_operation_vocabulary"]["operations"])
+    operations = tuple(
+        RUNTIME_CAPABILITY_DESCRIPTOR["safety_gate"]["governed_adapter_operation_vocabulary"]["operations"]
+    )
     assert operations == (
         "list_work_items",
         "reconcile",
@@ -252,7 +262,9 @@ def test_reconcile_cadence_collapses_missed_boundaries() -> None:
     assert adapter.reconcile_count == 1
     assert first["reconcile_boundary_ms"] % 5000 == 0
 
-    second = kernel.run_cycle(start + timedelta(seconds=17, milliseconds=500), start + timedelta(seconds=17, milliseconds=500))
+    second = kernel.run_cycle(
+        start + timedelta(seconds=17, milliseconds=500), start + timedelta(seconds=17, milliseconds=500)
+    )
     assert second["reconcile_ran"] is False
     assert adapter.reconcile_count == 1
 
@@ -328,7 +340,10 @@ def test_work_and_failure_events_are_retained_in_filtered_mode() -> None:
         datetime(2026, 1, 1, tzinfo=UTC),
     )
     assert success_summary["items_processed"] == 1
-    assert any(record.get("event") == "cycle_summary" and record.get("items_processed") == 1 for record in success_events.records)
+    assert any(
+        record.get("event") == "cycle_summary" and record.get("items_processed") == 1
+        for record in success_events.records
+    )
 
     failing = MemoryAdapter(items=[WorkItem("item-fail")])
     failing.fail_processing = True
@@ -339,7 +354,10 @@ def test_work_and_failure_events_are_retained_in_filtered_mode() -> None:
     )
     assert failure_summary["items_failed"] == 1
     assert any(record.get("event") == "work_item_failed" for record in failure_events.records)
-    assert any(record.get("event") == "cycle_summary" and record.get("cycle_success") is False for record in failure_events.records)
+    assert any(
+        record.get("event") == "cycle_summary" and record.get("cycle_success") is False
+        for record in failure_events.records
+    )
 
 
 def test_startup_shutdown_and_health_transitions_are_retained() -> None:
@@ -477,7 +495,7 @@ def test_safety_gate_suspend_stops_before_work_discovery_and_reconciliation() ->
 
     result = runner.run(max_cycles=1)
     assert result.exit_code == 0
-    assert result.reason == "safety_suspend:critical_pressure"
+    assert result.reason == "requested"
     assert adapter.list_calls == 0
     assert adapter.reconcile_count == 0
     assert adapter.process_calls == 0
@@ -506,7 +524,7 @@ def test_safety_gate_terminate_nonzero_stops_before_work_and_releases_ownership(
 
     result = runner.run(max_cycles=5)
     assert result.exit_code == 3
-    assert result.reason == "safety_terminate_nonzero:stop_now"
+    assert result.reason == "safety_terminate_nonzero"
     assert adapter.list_calls == 0
     assert adapter.reconcile_count == 0
     assert adapter.process_calls == 0
@@ -533,14 +551,14 @@ def test_safety_gate_exception_fails_closed() -> None:
     assert result.exit_code == 3
     assert adapter.list_calls == 0
     assert events.records[-1]["safety_outcome"] == SafetyAction.TERMINATE_NONZERO.value
-    assert events.records[-1]["reason"] == "safety_gate_exception"
+    assert events.records[-1]["reason"] == "safety_gate_evaluation_failed"
 
 
 def test_safety_stop_reporting_failures_use_single_stderr_fallback_without_recursion() -> None:
     adapter = MemoryAdapter(items=[WorkItem("item-1")])
     gate = SafetyGateStub(SafetyDecision.terminate_nonzero("stop_now", {"payload": "x" * 1000}))
     events = FailSafetyStopEventSink()
-    health = FailAfterFirstHealthSink()
+    health = FailTerminalHealthSink()
     stderr = io.StringIO()
     runner = ForegroundRunner(
         TickerdConfig(tick_interval_ms=1000, terminal_stderr_max_bytes=300, safety_reason_max_bytes=64),
@@ -602,7 +620,9 @@ def test_runtime_modes_block_side_effects() -> None:
     item = WorkItem("item-1")
 
     suspended = MemoryAdapter(mode=RuntimeMode.SUSPENDED, items=[item])
-    suspended_summary = make_kernel(suspended).run_cycle(datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 1, 1, tzinfo=UTC))
+    suspended_summary = make_kernel(suspended).run_cycle(
+        datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 1, 1, tzinfo=UTC)
+    )
     assert suspended_summary["items_blocked"] == 1
     assert suspended.side_effect_flags == []
 
@@ -669,7 +689,7 @@ def test_graceful_shutdown_releases_lock_and_emits_shutdown() -> None:
 
     result = runner.run(max_cycles=1)
     assert result.exit_code == 0
-    assert result.reason == "max_cycles_reached"
+    assert result.reason == "requested"
     assert lock.current_owner() is None
     assert events.records[-1]["event"] == "shutdown"
     assert health.snapshots[-1].is_ready is False

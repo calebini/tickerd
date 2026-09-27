@@ -1,0 +1,6 @@
+include README.md pyproject.toml
+recursive-include contracts *.json
+recursive-include specs *.md
+recursive-include docs *.md *.png
+recursive-include tests *.py
+recursive-include examples *.py *.service *.logrotate

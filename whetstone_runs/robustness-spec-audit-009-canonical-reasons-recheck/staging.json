@@ -1,0 +1,81 @@
+{
+  "status": "audit_completed",
+  "workflow": "audit-change",
+  "profile": "consistency",
+  "client": "codex",
+  "model": "gpt-5.6-sol",
+  "reasoning_effort": "medium",
+  "timeout_seconds": 360,
+  "reviewer_passes": 1,
+  "maximum_client_invocations": 1,
+  "automatic_retries": false,
+  "editor_invoked": false,
+  "convergence_enabled": false,
+  "client_command": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+  "client_version": "codex-cli 0.158.0-alpha.2.1",
+  "source_commit": "1149d0ba400c35f698d06f368767405a2054a830",
+  "previous_audit": "whetstone_runs/robustness-spec-audit-008-terminal-reason-recheck",
+  "authorization_scope": "User requested commit and re-audit of the explicit reason mapping patch using the continuing bounded SOL 5.6 workflow.",
+  "files": [
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/runtime-contract.md",
+      "staged_path": "inputs/specs/runtime-contract.md",
+      "sha256": "136ddb68d573ad0b02c4fdd3a62a3cb4d8c65444c0df42f411256051c4e6530d"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/specs/compatibility.md",
+      "staged_path": "inputs/specs/compatibility.md",
+      "sha256": "44f9259bd18f8621b3f0402a3d9a5537b875e614b1000871f989c414c4c9a66a"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/docs/operations.md",
+      "staged_path": "inputs/docs/operations.md",
+      "sha256": "d901f23895e7c0679762910b8fa2792300d9d395d44b299161d0b98d00d3a9cb"
+    },
+    {
+      "source_path": "/Users/Shared/Agent-Workspace/repos/personal/cortext1/tickerd/contracts/tickerd.runtime-capabilities.v1.json",
+      "staged_path": "inputs/contracts/tickerd.runtime-capabilities.v1.json",
+      "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b"
+    },
+    {
+      "staged_path": "audit-notes.md",
+      "sha256": "2491330e4f8f1b58780b00d2e6eaf6edefe95b9e9bc337ee070e922f5946ef42"
+    },
+    {
+      "staged_path": "run-audit.sh",
+      "sha256": "430e607012c9aafcedd20aa5858141ff33f5de7da44c7ff31ec26bb7ea2e01b3"
+    },
+    {
+      "staged_path": "prepared/audit_brief.md",
+      "sha256": "cf84885d8b3c977cf2c4f5c609d6153e7664a80c261fd980904635f9976ea18b"
+    },
+    {
+      "staged_path": "prepared/reviewer_prompt.md",
+      "sha256": "6cc53e05d6da3250e7f285d73438867255ffc37daac8e94ca96650cf17b9804b"
+    },
+    {
+      "staged_path": "prepared/audit_manifest.json",
+      "sha256": "53bba7530c69791a09bcb4eb2d67f4f5ea88e980b5c12d116a5f542fafa207a7"
+    }
+  ],
+  "execution_result": {
+    "verdict": "pass",
+    "boundary_preserved": true,
+    "feedback_counts": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "nit": 0
+    },
+    "report": "change_audit/change_audit_report.json",
+    "source_hashes_unchanged": true,
+    "reviewer_passes": 1,
+    "automatic_retries": false,
+    "editor_invoked": false,
+    "requested_model": "gpt-5.6-sol",
+    "feedback_self_reported_model": "gpt-5",
+    "model_metadata_discrepancy": true,
+    "model_provenance_note": "Requested model is established by the guarded launcher and runtime invocation manifest; generated reviewer identity is self-reported, not independent backend routing evidence.",
+    "payload_authorization": "User requested: Let\u2019s commit and re-audit. The disclosed four frozen snapshots and new audit notes were sent for one bounded SOL 5.6 reviewer-only pass."
+  }
+}

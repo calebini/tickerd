@@ -1,0 +1,111 @@
+{
+  "capability_id": "tickerd.runtime-capabilities.v2",
+  "schema_version": "tickerd.capability-descriptor.v1",
+  "case_sensitive": true,
+  "incompatible_change_requires_new_capability_id": true,
+  "public_python_api": {
+    "module": "tickerd.capabilities",
+    "identity_name": "RUNTIME_CAPABILITY_ID",
+    "descriptor_name": "RUNTIME_CAPABILITY_DESCRIPTOR",
+    "required_identity_function": "require_runtime_capability"
+  },
+  "claims": [
+    {
+      "id": "bounded_durable_event_file_storage",
+      "summary": "A supported durable JSONL file sink construction requires positive max_bytes, positive backup_count, deterministic rotation, and fail-closed oversized-record behavior."
+    },
+    {
+      "id": "cleanup_failure_evidence",
+      "summary": "Cleanup failures exit nonzero, attempt all independent cleanup, and allow one bounded process-local stderr record unless stderr already failed; never rewrite shared sinks after release."
+    },
+    {
+      "id": "collapsed_reconciliation_cadence",
+      "summary": "One cycle-start boundary per cycle; missed boundaries collapse. A run-local initially unset checkpoint advances only after all required reconciliation batches succeed, independently of cycle success."
+    },
+    {
+      "id": "cooperative_shutdown",
+      "summary": "Shutdown interrupts waiting, starts no new adapter calls after observation, drains synchronous work under a monotonic grace budget, and selects terminal causes by the normative precedence and first-observed rules."
+    },
+    {
+      "id": "cycle_completion",
+      "summary": "Complete active, observe-only, suspended, blocked-only, and no-work cycles succeed if no adapter failure occurs; interrupted cycles do not reset counts or record success."
+    },
+    {
+      "id": "cycle_identity",
+      "summary": "Each run has a stable trace_id, monotonically sequenced cycle IDs and ROOT causation IDs; startup and shutdown have run-scoped ROOT identifiers."
+    },
+    {
+      "id": "failure_propagation_and_fatal_threshold",
+      "summary": "Worker or adapter failures remain visible, event-sink write failures propagate through the sink failure path, and consecutive fatal cycles stop at the configured threshold."
+    },
+    {
+      "id": "generic_pre_cycle_safety_stop",
+      "summary": "A consumer-supplied safety gate is evaluated before list_work_items, reconcile, process_work_item, processor_invocation, or external_side_effect_permission; allow continues, suspend stops further cycles, terminate_nonzero exits nonzero, and gate exceptions fail closed."
+    },
+    {
+      "id": "health_and_readiness_transitions",
+      "summary": "Successful cycles restore UP and clear failure; recoverable adapter failures degrade health and retain readiness. Terminal health is DOWN/unready with canonical last_failure_reason and one-shot publication; snapshots use publication time."
+    },
+    {
+      "id": "maintenance_cadence",
+      "summary": "Serialized monotonic heartbeat and health deadlines run during waits and between calls, reschedule from successful completion, collapse missed periods, and honor shutdown priority and synchronous latency limits."
+    },
+    {
+      "id": "meaningful_or_verbose_event_summaries",
+      "summary": "Meaningful mode suppresses only successful idle non-reconcile cycle summaries; verbose mode emits every cycle summary."
+    },
+    {
+      "id": "ordinary_sink_failure_termination",
+      "summary": "Ordinary health/event failures terminate immediately nonzero without retrying failed sinks or counting infrastructure failure toward the adapter threshold."
+    },
+    {
+      "id": "runtime_modes",
+      "summary": "active permits processing, observe_only calls processors with side_effects_allowed=false, and suspended blocks processing inside a running cycle."
+    },
+    {
+      "id": "singleton_ownership_heartbeat",
+      "summary": "Acquire ownership and publish initial metadata before running; clean partial acquisition independently of GC. Maintain ownership between calls and during safety suspension; renewal/release failure terminates nonzero with independent cleanup."
+    },
+    {
+      "id": "terminal_reporting_bounds",
+      "summary": "Terminal health precedes event and optional stderr; failed attempts consume budgets. Normalize consumer facts with bounded traversal; compact stderr fits 179 bytes including LF. One separate cleanup stderr record is permitted; failed stderr is never retried."
+    },
+    {
+      "id": "tick_cadence_no_burst_catchup",
+      "summary": "Tick scheduling uses the next future boundary after cycle end and does not execute burst catch-up loops after overrun."
+    }
+  ],
+  "safety_gate": {
+    "default": "allow",
+    "outcomes": [
+      "allow",
+      "suspend",
+      "terminate_nonzero"
+    ],
+    "exception_behavior": "terminate_nonzero",
+    "precedes": [
+      "list_work_items",
+      "reconcile",
+      "process_work_item",
+      "processor_invocation",
+      "external_side_effect_permission"
+    ],
+    "governed_adapter_operation_vocabulary": {
+      "exhaustive": true,
+      "operations": [
+        "list_work_items",
+        "reconcile",
+        "process_work_item",
+        "processor_invocation",
+        "external_side_effect_permission"
+      ]
+    },
+    "terminal_reporting": {
+      "health_sink_attempts": 1,
+      "event_sink_attempts": 1,
+      "stderr_fallback_attempts": 1,
+      "recursive_failure_emission": false
+    }
+  },
+  "descriptor_ordering": "claims sorted lexicographically by id"
+}

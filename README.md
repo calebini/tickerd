@@ -90,6 +90,8 @@ Each service runs its own process:
 
 ```bash
 python -m pytest
+# Or, without optional dependencies:
+PYTHONPATH=src python -m unittest discover -s tests -q
 ```
 
 The reusable adapter smoke entry point is `tickerd.conformance.assert_basic_adapter_conformance`.
@@ -101,11 +103,14 @@ Consumers can exact-match the installed runtime capability:
 ```python
 from tickerd import RUNTIME_CAPABILITY_ID, require_runtime_capability
 
-descriptor = require_runtime_capability("tickerd.runtime-capabilities.v1")
+descriptor = require_runtime_capability("tickerd.runtime-capabilities.v2")
 assert descriptor["capability_id"] == RUNTIME_CAPABILITY_ID
 ```
 
-The machine-readable descriptor is `contracts/tickerd.runtime-capabilities.v1.json`.
+Version 0.3.0 advertises v2 only; a v1 exact-match request is rejected.
+See [v2 migration](docs/migration-v2.md) before upgrading a consumer.
+
+The machine-readable descriptor is `contracts/tickerd.runtime-capabilities.v2.json`.
 
 ## Safety Gate
 

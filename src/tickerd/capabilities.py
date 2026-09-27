@@ -5,8 +5,7 @@ from importlib.resources import files
 from types import MappingProxyType
 from typing import Any, Mapping
 
-
-RUNTIME_CAPABILITY_ID = "tickerd.runtime-capabilities.v1"
+RUNTIME_CAPABILITY_ID = "tickerd.runtime-capabilities.v2"
 
 
 class CapabilityError(ValueError):
@@ -14,7 +13,7 @@ class CapabilityError(ValueError):
 
 
 def _load_descriptor() -> dict[str, Any]:
-    path = files("tickerd").joinpath("contracts", "tickerd.runtime-capabilities.v1.json")
+    path = files("tickerd").joinpath("contracts", "tickerd.runtime-capabilities.v2.json")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -36,7 +35,6 @@ def runtime_capability_descriptor() -> Mapping[str, Any]:
 def require_runtime_capability(required_capability_id: str) -> Mapping[str, Any]:
     if required_capability_id != RUNTIME_CAPABILITY_ID:
         raise CapabilityError(
-            f"unsupported runtime capability: required {required_capability_id!r}, "
-            f"installed {RUNTIME_CAPABILITY_ID!r}"
+            f"unsupported runtime capability: required {required_capability_id!r}, installed {RUNTIME_CAPABILITY_ID!r}"
         )
     return RUNTIME_CAPABILITY_DESCRIPTOR

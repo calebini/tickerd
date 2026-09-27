@@ -15,13 +15,12 @@ The runner wires:
 - graceful shutdown
 - fatal threshold exit
 
-## Planned Robustness Revision
+## V2 Robustness Behavior
 
-The accepted runtime changes in [the runtime contract](../specs/runtime-contract.md)
-are pending implementation. Version 0.2.0 still has the reviewed shutdown, health,
-sink-failure, and maintenance gaps; the installed v1 capability does not certify
-the new behavior. The combined revision will use a new v2 capability as described
-in [the compatibility contract](../specs/compatibility.md).
+Version 0.3.0 implements [the v2 runtime contract](../specs/runtime-contract.md).
+Version 0.2.0 and the frozen v1 descriptor do not certify this behavior. Review
+[the migration guide](migration-v2.md) when upgrading a consumer; package publication
+and deployment remain separate from the implementation in this repository.
 
 Plan adoption around these decisions:
 
@@ -47,7 +46,7 @@ Plan adoption around these decisions:
   threshold, grace expiry, and infrastructure failure cause nonzero exit under
   the runtime precedence table. A recoverable adapter failure below threshold
   is still recorded but permits timely requested shutdown to exit zero.
-- Heartbeat and health intervals will be serviced independently of tick waiting,
+- Heartbeat and health intervals are serviced independently of tick waiting,
   with no new concurrent callback requirement. Long synchronous calls can still
   delay maintenance. Choose callback timeouts and expiry margins together; a
   stalled call cannot be made safe for an expiring lease by a short heartbeat
@@ -71,14 +70,14 @@ Plan adoption around these decisions:
   final failure. Including the terminal fallback, at most two stderr records are
   attempted, each within `terminal_stderr_max_bytes`; no failed stderr is retried.
 - The mandatory compact stderr record requires at most 179 bytes including its
-  newline, so the revision accepts budgets of 179 bytes or more, including 300.
+  newline, so v2 accepts budgets of 179 bytes or more, including 300.
   The earlier proposed 512-byte floor is removed. Oversized consumer details are
   omitted with a truncation indicator; the compact record identifies the safety
   action but may omit the final shutdown reason. See the runtime contract for the
   exact encoding and full evidence rules.
 
-Do not enable dependencies on these guarantees until implementation, regression
-checks, and the v2 capability descriptor are released together.
+Deploy only a tested v2 build with its matching descriptor, and exact-match the
+v2 capability at consumer startup.
 
 ## Events
 
@@ -121,7 +120,7 @@ Use a safety gate when a service needs to stop before discovery, reconciliation,
 
 Safety-stop reporting is bounded: one health write, one event write, and at most one stderr fallback when the event sink is unavailable.
 
-The planned v2 revision additionally permits the separate cleanup-failure stderr
+V2 additionally permits the separate cleanup-failure stderr
 record described above when termination cleanup fails; it adds no safety-stop
 health or event attempt.
 

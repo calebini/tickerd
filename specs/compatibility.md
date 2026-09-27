@@ -6,27 +6,27 @@ This file is normative for cross-repository Tickerd adoption promises.
 
 Tickerd exposes runtime capabilities through stable, case-sensitive capability identifiers.
 
-The initial capability identity is:
+The installed capability identity for version 0.3.0 is:
 
 ```text
-tickerd.runtime-capabilities.v1
+tickerd.runtime-capabilities.v2
 ```
 
 Consumers must exact-match capability identifiers. A compatible implementation may expose additional metadata, but it must not reinterpret an existing capability identity. Any incompatible semantic change requires a new capability identity.
 
 ## Machine-Readable Authority
 
-The machine-readable contract for `tickerd.runtime-capabilities.v1` is:
+The machine-readable contract for `tickerd.runtime-capabilities.v2` is:
 
 ```text
-contracts/tickerd.runtime-capabilities.v1.json
+contracts/tickerd.runtime-capabilities.v2.json
 ```
 
 The public Python API must expose the same capability identity and descriptor content in deterministic order so consumers can compare the installed package against their required capability.
 
 ## Capability Scope
 
-`tickerd.runtime-capabilities.v1` covers Tickerd-owned runtime behavior only:
+`tickerd.runtime-capabilities.v2` covers Tickerd-owned runtime behavior only:
 
 - meaningful versus verbose event-summary emission
 - bounded durable event-file storage
@@ -53,12 +53,13 @@ Consumers own their unsafe-condition definition and reason facts. Tickerd owns o
 
 Existing consumers that do not configure a safety gate use an explicit safe default equivalent to `allow`.
 
-## Robustness Revision (Accepted, Pending Implementation)
+## Robustness Revision (Implemented in 0.3.0)
 
-The 2026-09-26 additions to `specs/runtime-contract.md` define the next runtime
-target. Version 0.2.0 and the installed v1 descriptor do not attest that these
-additions are implemented. Documentation must preserve this distinction until
-the acceptance checks pass.
+The September 2026 additions to `specs/runtime-contract.md` define the v2 runtime
+contract implemented in version 0.3.0. The frozen v1 descriptor describes the
+0.2.0 baseline; it does not attest these revised guarantees. Implementation and
+acceptance tests are present locally; publishing and consumer deployment are
+separate release operations.
 
 The compatibility classification is:
 
@@ -74,14 +75,14 @@ The compatibility classification is:
 | Define cycle completion, reconciliation checkpoints, and maintenance anchors | Make the planned v2 state transitions and scheduling testable; do not add durable checkpoint storage or concurrent callbacks. |
 | Report exit-changing cleanup failures through bounded process-local stderr | Add one cleanup-only diagnostic allowance without retrying failed sinks or writing shared health/event surfaces after release. |
 
-Ship the combined revision under the new capability identity
-`tickerd.runtime-capabilities.v2`. This identity is reserved by this specification;
-it is not yet exposed or accepted by the Python API. Corrective subsets may be
+The combined revision exposes only `tickerd.runtime-capabilities.v2` through the
+Python API. V1 requests are rejected; the frozen root and packaged v1 descriptors
+remain historical artifacts, not a supported v1 runtime path. Corrective subsets may be
 released under v1 only if they preserve v1's accepted configurations and public
 semantics. Do not relabel the existing v1 descriptor or silently add these new
 requirements to its machine-readable claims.
 
-V2 is the authority for its own implementation. Its future root descriptor at
+V2 is the authority for its own implementation. Its root descriptor at
 `contracts/tickerd.runtime-capabilities.v2.json` and matching packaged copy must
 explicitly include these existing runtime guarantees:
 
@@ -116,7 +117,7 @@ maintenance semantics; it does not depend on the discarded 512-byte cutoff.
 
 ### V2 Descriptor Definition
 
-Use the existing `tickerd.capability-descriptor.v1` document schema for the proposed
+Use the existing `tickerd.capability-descriptor.v1` document schema for the
 v2 capability; a capability revision does not itself change the descriptor format.
 Retain the frozen descriptor's top-level structure, public Python API metadata,
 case-sensitive matching flag, incompatible-change flag, and lexicographic claim-ID
@@ -152,15 +153,14 @@ The required v2 claim inventory is:
 The complete required inventory is these sixteen IDs, sorted lexicographically
 in the artifact; adding another capability claim requires a corresponding
 specification change.
-This definition constrains implementation authors without publishing or activating
-an unreleased descriptor. Root and packaged copies must be byte-identical, and
+This definition constrains descriptor authors and independent conformance tests. Root and packaged copies must be byte-identical, and
 the public API must expose their parsed content with the declared ordering.
 Conformance tests must check this fixed inventory, inherited safety metadata, and
 the associated behavior; comparing two implementation-generated copies alone
 does not establish conformance. Detailed diagnostic normalization is tested for
 safe bounded behavior, not byte equality across implementations.
 
-Before advertising v2, implementation work must:
+A conforming v2 build must:
 
 - Add matching root and packaged v2 descriptors with the inherited guarantees
   and revised claims above; verify the inventory against this specification and
@@ -173,8 +173,9 @@ Before advertising v2, implementation work must:
 - Document the minimum reporting budgets, cooperative grace semantics, changed
   maintenance write frequency, and immediate ordinary sink-failure termination.
 
-This specification-only revision leaves the installed capability identity,
-machine-readable descriptors, Python protocols, and executable behavior unchanged.
+The adapter protocols retain their call signatures. Custom clocks must implement
+monotonic time and interruptible waiting in addition to wall time. See
+[the migration guide](../docs/migration-v2.md) for adoption requirements.
 
 ## Compatibility Tests
 
