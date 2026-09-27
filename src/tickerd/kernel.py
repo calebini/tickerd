@@ -120,6 +120,7 @@ class RuntimeKernel:
             "reconcile_ran": False,
             "reconcile_boundary_ms": None,
             "cycle_success": False,
+            "completion_committed": False,
             "cycle_failed": False,
             "interrupted": False,
             "failure_reason": None,
@@ -139,15 +140,24 @@ class RuntimeKernel:
             envelope = CycleEnvelope(
                 self.trace_id, cycle_id, f"ROOT:{cycle_id}", scheduled_tick_ts, actual_start_ts, mode
             )
-            items = invoke(
-                lambda: list(self.work_source.list_work_items(envelope, self.config.max_work_items_per_tick))
-            )
+
+            def discover() -> list[tuple[Any, str]]:
+                discovered = list(self.work_source.list_work_items(envelope, self.config.max_work_items_per_tick))
+                validated = []
+                for item in discovered:
+                    item_id = item.item_id
+                    if type(item_id) is not str:
+                        raise TypeError("work item item_id must be a string")
+                    validated.append((item, item_id))
+                return validated
+
+            items = invoke(discover)
             summary["items_scanned"] = len(items)
-            for item in items:
+            for item, item_id in items:
                 boundary_check()
                 if mode == RuntimeMode.SUSPENDED:
                     summary["items_blocked"] += 1
-                    self.event_sink.emit(self._item_event("work_item_blocked", item.item_id, envelope, "SUSPENDED"))
+                    self.event_sink.emit(self._item_event("work_item_blocked", item_id, envelope, "SUSPENDED"))
                     continue
 
                 def process() -> tuple[ProcessStatus, str | None]:
@@ -161,16 +171,12 @@ class RuntimeKernel:
                     summary["items_processed"] += 1
                 elif status == ProcessStatus.BLOCKED:
                     summary["items_blocked"] += 1
-                    self.event_sink.emit(
-                        self._item_event("work_item_blocked", item.item_id, envelope, reason or "BLOCKED")
-                    )
+                    self.event_sink.emit(self._item_event("work_item_blocked", item_id, envelope, reason or "BLOCKED"))
                 else:
                     summary["items_failed"] += 1
                     summary["cycle_failed"] = True
                     summary["failure_reason"] = "cycle_failed"
-                    self.event_sink.emit(
-                        self._item_event("work_item_failed", item.item_id, envelope, reason or "FAILED")
-                    )
+                    self.event_sink.emit(self._item_event("work_item_failed", item_id, envelope, reason or "FAILED"))
             if do_reconcile:
                 for index in range(self.config.max_reconcile_batches_per_tick):
                     boundary_check()
@@ -222,10 +228,11 @@ class RuntimeKernel:
                         "from_state": previous[0].value,
                         "to_state": self.health_state.value,
                         "is_ready": self.is_ready,
+                        "provisional": True,
                     }
                 )
             if self._should_emit_cycle_summary(summary):
-                self.event_sink.emit(dict(summary))
+                self.event_sink.emit({**summary, "provisional": True})
             if publish_health is not None:
                 publish_health()
         except BaseException:
@@ -235,7 +242,9 @@ class RuntimeKernel:
                 self.last_failure_reason,
                 self.first_successful_cycle,
             ) = previous
+            summary["cycle_success"] = False
             raise
+        summary["completion_committed"] = True
 
     def health_snapshot(self, now: datetime) -> HealthSnapshot:
         return self._snapshot(now)

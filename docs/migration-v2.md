@@ -46,6 +46,13 @@ provide `monotonic() -> float` (seconds) and `wait(seconds, wake_event) -> None`
 adjustments must not affect `monotonic`. `SystemClock` supplies both operations;
 deterministic test clocks should advance elapsed and wall time independently.
 
+Pass the same event-sink instance to the kernel and foreground runner. Distinct
+instances are rejected before startup, even if they target the same file. If you
+need fan-out, pass one shared wrapper and define its downstream failure behavior.
+Discovered items must expose a plain string `item_id`. Tickerd reads and validates
+all identifiers during discovery, before any processing, and retains those values
+for item events. Invalid or raising identifiers count as adapter failures.
+
 Create one runner and kernel per daemon run. `max_cycles` is a test/development
 bound; if a safety suspension occurs in such a run, the runner requests shutdown
 instead of waiting indefinitely. A normal run without a limit retains ownership
@@ -60,6 +67,17 @@ No acquisition failure permits overwriting an active owner's health.
 
 ## Diagnostics and operator interpretation
 
+Cycle-completion `health_transition` and `cycle_summary` events now carry
+`provisional: true`: their fields describe a candidate outcome. Completion writes
+those events first, then health, and commits only after all required calls return.
+An emitted summary has `completion_committed: false`; terminal `completed_cycle`
+evidence carries `true` only when completion succeeded. Count a successful cycle
+only with confirmation from its published health identity or terminal evidence
+that has both `completion_committed` and `cycle_success` true. Direct kernel users
+can use the returned summary. Missing confirmation means unconfirmed, not success.
+Health snapshots overwrite history, so the event stream alone is not a ledger of
+committed successes. This adds no per-tick durable events or sink retries.
+
 The health attempt precedes terminal event construction. Each failed sink consumes
 its terminal allowance and is not retried. Safety-reporting failures preserve the
 selected safety action. Health may therefore retain an older persisted snapshot
@@ -71,6 +89,10 @@ failed. Each record fits the configured stderr budget, so the combined upper bou
 is twice that budget. Cleanup can change the final exit after the health snapshot
 was attempted. The compact record may omit identity and consumer details; its
 safety outcome need not equal the later process-exit reason.
+
+Detailed and compact stderr both identify ordinary termination with
+`event: runtime_stop` and `outcome: terminate_nonzero`. Safety fallbacks use
+`event: safety_stop` and the selected action in `outcome` at either size.
 
 Detailed reason normalization is implementation-defined within the contract.
 This implementation inspects only exact built-in dict/list/tuple and JSON scalar

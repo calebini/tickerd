@@ -39,6 +39,7 @@ behavior. The repository's runtime suite covers the v2 acceptance requirements:
 | Sink attempt budgets, safety exceptions, compact bytes, bounded normalization | `tests/test_robustness.py` — ordinary sink positions, all six compact encodings, hostile facts, suspension failures |
 | Ownership, lease loss, and independent cleanup | `tests/test_robustness.py` — expiry, real contention, retained-traceback acquisition failure, release/handler failure |
 | Public capability identity, fixed claim inventory, frozen v1, descriptor parity | `tests/contract/test_capabilities_v2.py` and existing capability tests |
+| Provisional completion evidence and rollback, detailed stderr discriminators, malformed identifiers, shared sink validation | `tests/test_robustness.py` — corrective regression cases; `tests/contract/test_capabilities_v2.py` — prior-success preservation on failed publication |
 
 Both `python -m pytest` and `PYTHONPATH=src python -m unittest discover -s tests -q`
 run these checks. Pytest also discovers the legacy function tests wrapped by the

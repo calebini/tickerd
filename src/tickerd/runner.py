@@ -51,6 +51,8 @@ class ForegroundRunner:
         safety_gate: SafetyGate | None = None,
         stderr: TextIO | None = None,
     ) -> None:
+        if kernel.event_sink is not event_sink:
+            raise ValueError("runner and kernel must share the same event sink instance")
         self.config = config
         self.kernel = kernel
         self.lock_backend = lock_backend
@@ -342,6 +344,8 @@ class ForegroundRunner:
         if "event" in self._failed_sinks and "stderr" not in self._terminal_attempts:
             self._terminal_attempts.add("stderr")
             record = self._terminal_record()
+            record["event"] = "safety_stop" if safety_reporting else "runtime_stop"
+            record["outcome"] = self._safety.action.value if self._safety is not None else "terminate_nonzero"
             try:
                 fits = len(json_line(record).encode("utf-8")) <= self.config.terminal_stderr_max_bytes
             except Exception:
@@ -392,6 +396,8 @@ class ForegroundRunner:
     def run(self, *, max_cycles: int | None = None) -> RunnerResult:
         if self._has_run:
             raise RuntimeError("create a new runner and kernel for each daemon run")
+        if self.kernel.event_sink is not self.event_sink:
+            raise ValueError("runner and kernel must share the same event sink instance")
         self._has_run = True
         original_events = self.kernel.event_sink
         self.kernel.event_sink = _GuardedEvents(self)

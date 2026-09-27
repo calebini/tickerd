@@ -28,7 +28,7 @@
     },
     {
       "id": "cycle_completion",
-      "summary": "Complete active, observe-only, suspended, blocked-only, and no-work cycles succeed if no adapter failure occurs; interrupted cycles do not reset counts or record success."
+      "summary": "Complete active, observe-only, suspended, blocked-only, and no-work cycles succeed if no adapter failure occurs. Completion events are provisional until required event and health publication succeeds; interrupted or publication-failed cycles do not commit success."
     },
     {
       "id": "cycle_identity",
@@ -36,7 +36,7 @@
     },
     {
       "id": "failure_propagation_and_fatal_threshold",
-      "summary": "Worker or adapter failures remain visible, event-sink write failures propagate through the sink failure path, and consecutive fatal cycles stop at the configured threshold."
+      "summary": "Worker or adapter failures, including invalid discovered identifiers, remain visible; event-sink write failures propagate through the sink failure path, and consecutive fatal cycles stop at the configured threshold."
     },
     {
       "id": "generic_pre_cycle_safety_stop",
@@ -56,7 +56,7 @@
     },
     {
       "id": "ordinary_sink_failure_termination",
-      "summary": "Ordinary health/event failures terminate immediately nonzero without retrying failed sinks or counting infrastructure failure toward the adapter threshold."
+      "summary": "Runner and kernel share one event-sink instance, validated before startup. Ordinary health/event failures terminate immediately nonzero without retrying failed sinks or counting infrastructure failure toward the adapter threshold."
     },
     {
       "id": "runtime_modes",
@@ -68,7 +68,7 @@
     },
     {
       "id": "terminal_reporting_bounds",
-      "summary": "Terminal health precedes event and optional stderr; failed attempts consume budgets. Normalize consumer facts with bounded traversal; compact stderr fits 179 bytes including LF. One separate cleanup stderr record is permitted; failed stderr is never retried."
+      "summary": "Terminal health precedes event and optional stderr; failed attempts consume budgets. Detailed and compact stderr share canonical event/outcome fields. Normalize consumer facts with bounded traversal; compact stderr fits 179 bytes including LF. One separate cleanup stderr record is permitted; failed stderr is never retried."
     },
     {
       "id": "tick_cadence_no_burst_catchup",

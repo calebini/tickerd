@@ -405,6 +405,145 @@ class RobustnessTests(unittest.TestCase):
         self.assertIsNone(runner.kernel.last_successful_cycle_id)
         self.assertFalse(json.loads(runner.stderr.getvalue())["completed_cycle"]["cycle_success"])
 
+    def test_completion_evidence_is_provisional_until_publication_succeeds(self):
+        for failure in (None, "transition", "summary", "health"):
+            with self.subTest(failure=failure):
+                runner, adapter, clock, events, health, lock = setup()
+                if failure == "health":
+                    health.hook = lambda snapshot: fail() if snapshot.state == HealthState.UP else None
+                elif failure is not None:
+                    target = "health_transition" if failure == "transition" else "cycle_summary"
+                    events.hook = lambda record: fail() if record["event"] == target else None
+                result = runner.run(max_cycles=1)
+                evidence = [x for x in events.records if x["event"] in ("health_transition", "cycle_summary")]
+                self.assertTrue(all(x["provisional"] is True for x in evidence))
+                for record in evidence:
+                    if record["event"] == "cycle_summary":
+                        self.assertTrue(record["cycle_success"])
+                        self.assertFalse(record["completion_committed"])
+                terminal = (
+                    json.loads(runner.stderr.getvalue()) if failure in ("transition", "summary") else events.records[-1]
+                )
+                self.assertEqual(terminal["completed_cycle"]["completion_committed"], failure is None)
+                self.assertEqual(terminal["completed_cycle"]["cycle_success"], failure is None)
+                self.assertEqual(result.cycles_completed, 1 if failure is None else 0)
+                self.assertEqual(result.exit_code, 0 if failure is None else 1)
+                self.assertEqual(runner.kernel.last_successful_cycle_id, "test:1" if failure is None else None)
+                self.assertEqual(any(x.state == HealthState.UP for x in health.snapshots), failure is None)
+
+    def test_direct_kernel_completion_confirmation_and_failed_publication(self):
+        for fails in (False, True):
+            with self.subTest(fails=fails):
+                runner, adapter, clock, events, health, lock = setup()
+                if fails:
+                    events.hook = lambda record: fail() if record["event"] == "cycle_summary" else None
+                    with self.assertRaises(OSError):
+                        runner.kernel.run_cycle(clock.now(), clock.now())
+                    self.assertIsNone(runner.kernel.last_successful_cycle_id)
+                    self.assertFalse(runner.kernel._cycle_summary["cycle_success"])
+                    self.assertFalse(runner.kernel._cycle_summary["completion_committed"])
+                else:
+                    summary = runner.kernel.run_cycle(clock.now(), clock.now())
+                    self.assertTrue(summary["completion_committed"])
+                    self.assertTrue(summary["cycle_success"])
+                self.assertTrue(all(x["provisional"] for x in events.records))
+
+    def test_detailed_stderr_has_canonical_event_and_outcome(self):
+        for cause in ("requested", "acquisition", "fatal", "suspend", "terminate_nonzero"):
+            with self.subTest(cause=cause):
+                runner, adapter, clock, events, health, lock = setup(max_consecutive_fatal_cycles=1)
+                if cause == "acquisition":
+                    lock.acquire_hook = fail
+                elif cause == "fatal":
+                    adapter.fail_processing = True
+                elif cause in ("suspend", "terminate_nonzero"):
+                    runner.safety_gate = Gate(lambda: SafetyDecision(cause, "unsafe"))
+                events.hook = lambda record: fail() if record.get("state") == "DOWN" else None
+                result = runner.run(max_cycles=1)
+                record = json.loads(runner.stderr.getvalue())
+                safety = cause in ("suspend", "terminate_nonzero")
+                self.assertEqual(record["event"], "safety_stop" if safety else "runtime_stop")
+                self.assertEqual(record["outcome"], cause if safety else "terminate_nonzero")
+                self.assertFalse(record["truncated"])
+                self.assertIn("terminal_reason", record)
+                self.assertEqual(record["reporting_failures"], ["event_sink_unavailable"])
+                self.assertEqual(result.exit_code == 0, cause == "suspend")
+
+    def test_invalid_discovered_items_follow_adapter_failure_path(self):
+        class RaisingItem:
+            @property
+            def item_id(self):
+                raise RuntimeError("broken identifier")
+
+        for mode in RuntimeMode:
+            for item in (object(), WorkItem(123), RaisingItem()):
+                with self.subTest(mode=mode, item=type(item).__name__):
+                    adapter = MemoryAdapter(mode=mode, items=[WorkItem("valid"), item])
+                    runner, adapter, clock, events, health, lock = setup(adapter, max_consecutive_fatal_cycles=2)
+                    result = runner.run()
+                    self.assertEqual(result.reason, "fatal_threshold_exceeded")
+                    self.assertEqual(adapter.list_calls, 2)
+                    self.assertEqual(adapter.process_calls, 0)
+                    self.assertEqual(adapter.reconcile_count, 0)
+                    self.assertTrue(lock.lease.released)
+                    self.assertEqual(health.snapshots[-1].state, HealthState.DOWN)
+                    self.assertFalse(health.snapshots[-1].is_ready)
+                    self.assertIsNone(runner.kernel.last_successful_cycle_id)
+                    failed = [x for x in events.records if x["event"] == "cycle_summary"]
+                    self.assertEqual(len(failed), 1)
+                    self.assertTrue(failed[0]["cycle_failed"])
+                    self.assertFalse(failed[0]["cycle_success"])
+                    self.assertTrue(any(x.last_failure_reason for x in health.snapshots if x.is_ready))
+
+    def test_discovered_identifier_is_not_read_again_after_validation(self):
+        class SingleReadItem:
+            reads = 0
+
+            @property
+            def item_id(self):
+                self.reads += 1
+                if self.reads > 1:
+                    raise RuntimeError("identifier read twice")
+                return "one"
+
+        for status in ("blocked", "failed", "suspended"):
+            with self.subTest(status=status):
+                item = SingleReadItem()
+                adapter = MemoryAdapter(items=[item])
+                if status == "suspended":
+                    adapter.mode = RuntimeMode.SUSPENDED
+                elif status == "failed":
+                    adapter.fail_processing = True
+                else:
+                    adapter.mode = RuntimeMode.OBSERVE_ONLY
+                runner, adapter, clock, events, health, lock = setup(adapter)
+                self.assertEqual(runner.run(max_cycles=1).exit_code, 0)
+                self.assertEqual(item.reads, 1)
+                self.assertEqual([x["item_id"] for x in events.records if "item_id" in x], ["one"])
+
+    def test_mismatched_event_sinks_rejected_before_side_effects(self):
+        runner, adapter, clock, events, health, lock = setup()
+        other = Events()
+        with self.assertRaisesRegex(ValueError, "same event sink instance"):
+            ForegroundRunner(
+                runner.config, kernel=runner.kernel, lock_backend=lock, health_sink=health, event_sink=other
+            )
+        acquisitions = []
+        lock.acquire_hook = lambda: acquisitions.append(True)
+        runner.kernel.event_sink = other
+        with patch("tickerd.runner.signal.signal") as signal_call:
+            with self.assertRaisesRegex(ValueError, "same event sink instance"):
+                runner.run(max_cycles=1)
+            signal_call.assert_not_called()
+        self.assertEqual(acquisitions, [])
+        self.assertEqual(events.attempts, [])
+        self.assertEqual(other.attempts, [])
+        self.assertEqual(health.attempts, [])
+        self.assertIs(runner.kernel.event_sink, other)
+        runner.kernel.event_sink = events
+        self.assertEqual(runner.run(max_cycles=1).exit_code, 0)
+        self.assertIs(runner.kernel.event_sink, events)
+
     def test_terminal_reporting_order_and_all_compact_encodings(self):
         lengths = []
         for action in ("runtime", "suspend", "terminate_nonzero"):

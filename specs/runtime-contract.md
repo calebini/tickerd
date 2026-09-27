@@ -125,6 +125,39 @@ interruption; reaching the fatal threshold triggers the terminal rules below.
 Health `UP` therefore means the allowed cycle completed successfully, not that
 side effects occurred or that all discovered work was processed.
 
+### Completion Publication
+
+Cycle completion uses serial, non-transactional sinks: emit any required health
+transition event, emit any selected cycle summary, then publish the candidate
+health snapshot. Commit completion only after all these calls return successfully.
+A failure rolls back the candidate successful identity and health before terminal
+handling; it cannot retract already-written events.
+
+Consequently, cycle-completion `health_transition` and `cycle_summary` events must
+carry `provisional: true`. Their state and `cycle_success` fields describe the
+candidate outcome, not a committed transition or success. A cycle summary starts
+with `completion_committed: false`; the in-memory summary changes to `true` only
+after completion publication succeeds. Emitted copies remain provisional.
+
+Consumers must not count provisional records alone as committed successes. A
+successfully published health snapshot naming that `last_successful_cycle_id`,
+or terminal `completed_cycle` evidence with both `completion_committed: true` and
+`cycle_success: true`, confirms success. Without confirmation the outcome remains
+unconfirmed; a later snapshot naming another cycle does not confirm earlier ones.
+Snapshot storage is not a historical success ledger. No additional per-tick
+commit event or retry of failed sinks is required. A sink that writes and then
+raises can leave ambiguous external evidence; this protocol does not promise
+atomic publication across independent sinks.
+
+For direct kernel use without a health publisher, completion commits after its
+required event calls succeed, and the returned summary carries the confirmation.
+
+Discovery includes validating every returned item's `item_id` as a plain string
+and capturing it once for kernel event construction. Missing, invalid, or raising
+identifiers are discovery adapter failures; no discovered item is processed until
+validation of the whole snapshot succeeds. These failures use the ordinary
+recoverable-cycle and fatal-threshold rules.
+
 ## Health and Readiness
 
 Startup begins as `DOWN` and not ready. After startup validation, the kernel is ready and `DEGRADED`. The first successful full cycle transitions health to `UP`.
@@ -297,6 +330,11 @@ shutdown with written event evidence has no stderr fallback. Safety-stop reporti
 retains its exception: reporting failures do not change the selected safety action
 encoded by `safety_stop`. No additional compact outcome or larger byte budget is
 required for requested shutdown.
+
+Both detailed and compact stderr fallbacks use the same `event` and `outcome`
+fields: `runtime_stop` / `terminate_nonzero` for ordinary termination, or
+`safety_stop` / the selected safety action. Extra detailed fields do not replace
+this discriminator pair.
 
 The write that triggers termination consumes that sink's attempt; it is not
 repeated by this sequence. For an initiating event failure, skip the event retry

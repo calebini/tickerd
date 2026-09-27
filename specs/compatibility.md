@@ -26,6 +26,12 @@ The public Python API must expose the same capability identity and descriptor co
 
 ## Capability Scope
 
+The v2 foreground runner and kernel must use the same event-sink instance.
+Mismatched sinks are rejected before signal installation, ownership acquisition,
+or sink writes; they must not be silently rerouted. This gives the shared event
+stream one failure/attempt budget. Consumers requiring fan-out supply one shared
+sink wrapper and own its downstream delivery semantics.
+
 `tickerd.runtime-capabilities.v2` covers Tickerd-owned runtime behavior only:
 
 - meaningful versus verbose event-summary emission
@@ -178,6 +184,12 @@ monotonic time and interruptible waiting in addition to wall time. See
 [the migration guide](../docs/migration-v2.md) for adoption requirements.
 
 ## Compatibility Tests
+
+V2 cycle-completion events are explicitly provisional; consumers must use the
+confirmation rules in the runtime contract rather than count their candidate
+success fields as committed outcomes. Detailed and compact terminal stderr share
+the same event/outcome discriminators. Invalid discovered identifiers are adapter
+failures and must not escape the runner's ordinary failure handling.
 
 Compatibility requires executable tests proving:
 
