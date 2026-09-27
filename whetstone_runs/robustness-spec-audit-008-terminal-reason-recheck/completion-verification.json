@@ -1,0 +1,75 @@
+{
+  "verified_at": "2026-09-27T10:34:25.442020+00:00",
+  "result": {
+    "verdict": "needs_revision",
+    "boundary_preserved": false,
+    "feedback_counts": {
+      "blocker": 0,
+      "major": 1,
+      "minor": 0,
+      "nit": 0
+    },
+    "report": "change_audit/change_audit_report.json",
+    "review_feedback_produced": true,
+    "source_hashes_unchanged": true,
+    "reviewer_passes": 1,
+    "automatic_retries": false,
+    "editor_invoked": false,
+    "requested_model": "gpt-5.6-sol",
+    "feedback_self_reported_model": "gpt-5",
+    "model_metadata_discrepancy": true,
+    "model_provenance_note": "Launcher and runtime manifest specify gpt-5.6-sol. Whetstone passes the model explicitly via --model. Generated feedback labels itself gpt-5; this is not trusted invocation metadata. The ephemeral client produced no persisted session record for independent routing verification. Raw feedback preserved.",
+    "payload_authorization": "User instructed: Proceed with the check, referring to this staged packet and disclosed one-pass SOL 5.6 scope."
+  },
+  "files": [
+    {
+      "staged_path": "inputs/specs/runtime-contract.md",
+      "sha256": "38001ac1d20ed8f03c965fab8402d6128ab97bbf8acceb48d052609c8e396ba6",
+      "unchanged": true,
+      "source_and_commit_match": true
+    },
+    {
+      "staged_path": "inputs/specs/compatibility.md",
+      "sha256": "44f9259bd18f8621b3f0402a3d9a5537b875e614b1000871f989c414c4c9a66a",
+      "unchanged": true,
+      "source_and_commit_match": true
+    },
+    {
+      "staged_path": "inputs/docs/operations.md",
+      "sha256": "d901f23895e7c0679762910b8fa2792300d9d395d44b299161d0b98d00d3a9cb",
+      "unchanged": true,
+      "source_and_commit_match": true
+    },
+    {
+      "staged_path": "inputs/contracts/tickerd.runtime-capabilities.v1.json",
+      "sha256": "215f9aa6b54e6c0e6186796a55d78e1c5a270adc9b3ccefb433df5a3bb87b58b",
+      "unchanged": true,
+      "source_and_commit_match": true
+    },
+    {
+      "staged_path": "audit-notes.md",
+      "sha256": "c62d0155f147700c85281cf655be65336d542598e792291822311f811b417b88",
+      "unchanged": true
+    },
+    {
+      "staged_path": "run-audit.sh",
+      "sha256": "430e607012c9aafcedd20aa5858141ff33f5de7da44c7ff31ec26bb7ea2e01b3",
+      "unchanged": true
+    },
+    {
+      "staged_path": "prepared/audit_brief.md",
+      "sha256": "ac7d8add675b14fbdd0407d11a67c0fdcb5e040b4c5d0b1ed39d801ace748460",
+      "unchanged": true
+    },
+    {
+      "staged_path": "prepared/reviewer_prompt.md",
+      "sha256": "a5f4f5435725f7ac31dd1cde214c54d10cd9a4e71b085ae996690359a787223f",
+      "unchanged": true
+    },
+    {
+      "staged_path": "prepared/audit_manifest.json",
+      "sha256": "f665f4d8b7bf7ca0de8802518ef8f2d36a0c27cd7d5a8769753b83f5549a662c",
+      "unchanged": true
+    }
+  ]
+}

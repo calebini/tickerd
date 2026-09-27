@@ -176,8 +176,27 @@ when setting internal terminal health and constructing its snapshot:
 | Timely requested shutdown with no higher-priority terminal failure, including interruption after a recoverable adapter failure below threshold | `requested` |
 | Shutdown grace expiry with no higher-priority failure | `shutdown_grace_exceeded` |
 | Fatal cycle threshold with no higher-priority failure | `fatal_threshold_exceeded` |
-| Safety termination, ownership failure, ordinary sink failure, or cleanup failure | The selected primary terminal reason under the Shutdown precedence table |
+| Gate returns a valid explicit `terminate_nonzero` decision | `safety_terminate_nonzero` |
+| Gate evaluation raises before returning a decision | `safety_gate_evaluation_failed` |
+| Returned gate decision is missing, malformed, unsupported, or fails validation, including a validation exception | `safety_gate_invalid_decision` |
+| Ownership acquisition fails, including initial owner-metadata publication | `ownership_acquisition_failed` |
+| Ownership renewal fails or loss of previously acquired ownership is detected | `ownership_renewal_failed` |
+| Ownership release fails, including release during partial-acquisition cleanup | `ownership_release_failed` |
+| Ordinary health-sink write fails, including encoding or serialization | `health_sink_failed` |
+| Ordinary event-sink write fails, including encoding, serialization, or oversized-record rejection | `event_sink_failed` |
+| Other cleanup action fails | `cleanup_failed` |
 | Safety-stop suspension with no pending shutdown or independent terminal failure | `safety_suspend` |
+
+Select the winning cause using the Shutdown precedence table and its first-observed
+rule, then assign the exact literal above; row order here does not establish
+priority. Classify each failure by the operation that failed: a release failure is
+`ownership_release_failed`, not also a generic cleanup failure. If acquisition
+and its cleanup both fail, preserve their observation order for primary-cause
+selection. These are runtime-owned field values: consumer safety reasons, custom
+shutdown text, and exception messages never replace or extend them. Retain such
+details only in the applicable bounded detailed evidence. This mapping does not
+change compact stderr fields or reporting-failure codes, and safety-reporting
+sink failures remain excluded from ordinary infrastructure escalation.
 
 A safety suspension with shutdown already pending uses the applicable shutdown
 row, while its diagnostic retains the selected safety action. Recompute the
@@ -584,6 +603,13 @@ Before these targets are described as implemented, executable checks must cover:
   to the internal reason without rewriting the already-attempted health snapshot;
   safety-reporting failures retain their precedence exception. A previously failed
   health sink is not retried, and failed publication is not claimed as persisted.
+- Assert the exact literal for every safety and infrastructure row, including
+  gate-call versus decision-validation exceptions, initial metadata failure,
+  renewal/lost ownership, release, both ordinary sinks, and other cleanup. Vary
+  consumer reason text and exception messages without changing those literals.
+  Inject multiple terminal causes to verify priority and first-observed selection,
+  including acquisition followed by release failure and release versus other
+  cleanup failure; do not classify a single release failure twice.
 - With multiple reconciliation batches, check success, failed return, exception,
   skipping, and shutdown during both an intermediate and final batch. Only full
   reconciliation success advances its checkpoint, even if processing failed;

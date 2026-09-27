@@ -1,0 +1,35 @@
+{
+  "draft_hash": "ac7d8add675b14fbdd0407d11a67c0fdcb5e040b4c5d0b1ed39d801ace748460",
+  "feedback": [
+    {
+      "affected_sections": [
+        "Runtime Contract / Health and Readiness",
+        "Runtime Contract / Shutdown",
+        "Runtime Contract / Robustness Acceptance Checks"
+      ],
+      "authority_impact": "minor",
+      "baseline_severity": "major",
+      "claim": "The new mapping still does not determine the exact `last_failure_reason` value for safety termination or infrastructure failures because it delegates those cases to a precedence table that selects only a cause category, not a canonical reason value.",
+      "determinism_impact": "major",
+      "evidence": "Health and Readiness maps \u201cSafety termination, ownership failure, ordinary sink failure, or cleanup failure\u201d to \u201cThe selected primary terminal reason under the Shutdown precedence table.\u201d The precedence table orders broad causes\u2014such as ownership/acquisition/renewal/release failure, ordinary sink failure, cleanup failure, and safety `terminate_nonzero`\u2014but does not assign exact `last_failure_reason` literals to those causes. For example, a malformed gate result deterministically selects priority row 2, yet the specification does not say whether the field is a validation-specific runtime reason, `terminate_nonzero`, or another value. Likewise, an ordinary event-sink failure selects row 1 without defining the field value. The acceptance check\u2019s instruction to verify infrastructure cases use their \u201cspecified reason\u201d therefore has no exact expected value to assert.",
+      "feedback_id": "fb_consistency_001",
+      "in_scope": true,
+      "invariant_violated": "deterministic_behavior",
+      "issue_fingerprint": "7981819a8ae2a992068bcbbb8009e27ab78271260ab3b639d5e7787b6d4bde00",
+      "issue_id": "iss_7981819a8ae2a992",
+      "issue_type": "underspecified_terminal_reason_mapping",
+      "normalized_severity": "major",
+      "oscillation_key": null,
+      "recommended_change": "Extend the terminal-reason mapping with canonical `last_failure_reason` values, or normative references to already-defined canonical values, for explicit safety termination, gate evaluation failure, gate validation failure, each ownership failure class, ordinary health/event sink failure, and cleanup failure. Keep the existing precedence ordering and first-observed rule unchanged.",
+      "rubric_impact": null,
+      "severity_rationale": "This directly leaves the audited field nondeterministic for multiple required terminal scenarios and prevents consistent implementation and acceptance assertions, while requiring only a small mapping clarification rather than architectural change."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-5",
+    "name": "OpenAI Codex Consistency Reviewer",
+    "version": "1.0"
+  },
+  "round_number": 1
+}
