@@ -29,6 +29,14 @@ The package owns the boring runtime parts that should be shared by Kinflow, Fore
 
 The core intentionally does not contain Kinflow concepts, names, environment variables, dispatch behavior, persistence details, or provider bindings. Kinflow is expected to consume `tickerd` as an adapter.
 
+## Project Guide
+
+- [High-level design](specs/HLD.md) links the runtime and compatibility specs and explains how the pieces fit together.
+- [Repository guidance](AGENTS.md) covers contribution boundaries and checks.
+- [Implementation plan](docs/implementation-plan.md) records delivery status and validation evidence.
+- [Roadmap](docs/roadmap.md) tracks possible future work.
+- [Adapter guide](docs/adapters.md), [operations](docs/operations.md), and [conformance](docs/conformance.md) support adoption and testing.
+
 ## Smallest Adoption Shape
 
 Implement these protocols from `tickerd.protocols`:

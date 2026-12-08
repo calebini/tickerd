@@ -1,0 +1,103 @@
+{
+  "draft_hash": "a45d726a63ea9376d9effffb5f19f3405cfc01b778c1d3555749f112a1fad304",
+  "feedback": [
+    {
+      "affected_sections": [
+        "inputs/specs/HLD.md#runtime-flow",
+        "inputs/specs/runtime-contract.md#maintenance-cadence"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "minor",
+      "claim": "The HLD presents health and heartbeat maintenance as continuing during waits without distinguishing safety-stop suspension.",
+      "determinism_impact": null,
+      "evidence": "HLD \u00a7 Runtime flow says both kinds of maintenance run during waits. Runtime Contract \u00a7 Maintenance Cadence says safety-stop suspension waits interruptibly with heartbeat maintenance after its one terminal health attempt and disables periodic health publication.",
+      "feedback_id": "consistency-01",
+      "in_scope": true,
+      "invariant_violated": "state_legality",
+      "issue_fingerprint": "0cc54cc1efb8708c2b49d7b860a1b698f7b59f9acf7a4c2e4741741f89c001d3",
+      "issue_id": "iss_0cc54cc1efb8708c",
+      "issue_type": "lifecycle_consistency",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Qualify the HLD sentence as describing normal operation and state that a safety-stop suspension continues heartbeat maintenance after its one terminal health attempt.",
+      "rubric_impact": null,
+      "severity_rationale": "The summary can lead operators to expect fresh health snapshots while a safety-suspended process still holds ownership."
+    },
+    {
+      "affected_sections": [
+        "inputs/docs/implementation-plan.md#delivery-history",
+        "inputs/docs/implementation-plan.md#release-validation",
+        "inputs/whetstone_runs/robustness-spec-audit-009-canonical-reasons-recheck/assessment.md"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "minor",
+      "claim": "The implementation plan describes the focused review at 1149d0ba in terms broad enough to imply specification-wide coverage.",
+      "determinism_impact": null,
+      "evidence": "Delivery history says design review covered the runtime and compatibility spec snapshots at 1149d0ba, and the Release validation row lists reporting order as a review subject. The linked assessment limits its disposition to canonical terminal-reason mappings and their interaction with precedence, reporting limits, and acceptance checks.",
+      "feedback_id": "consistency-02",
+      "in_scope": true,
+      "invariant_violated": "scope_control",
+      "issue_fingerprint": "e4b52384345e4423f1d30942ab01c50bb209a52c1511dd91a01399f2224795ed",
+      "issue_id": "iss_e4b52384345e4423",
+      "issue_type": "review_scope_consistency",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Identify the runtime and compatibility snapshots as inputs at 1149d0ba, state the canonical terminal-reason scope at the first mention of the review, and qualify the reporting-order reference as part of that scope.",
+      "rubric_impact": null,
+      "severity_rationale": "The broader wording can cause maintainers to rely on the focused pass as review evidence for unrelated parts of the specs."
+    },
+    {
+      "affected_sections": [
+        "inputs/docs/implementation-plan.md#release-validation",
+        "inputs/docs/roadmap.md",
+        "Audit Notes > Specs To Check > Recorded evidence for interpreting links in the plan"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "minor",
+      "claim": "The release validation table identifies macOS for the corrective-commit checks but leaves the independent corrective recheck's platform unstated.",
+      "determinism_impact": null,
+      "evidence": "The independent recheck row gives test counts and topical exclusions. The audit notes identify macOS as the platform for that recheck, and the roadmap keeps clean Linux validation as a follow-up.",
+      "feedback_id": "consistency-03",
+      "in_scope": true,
+      "invariant_violated": null,
+      "issue_fingerprint": "3b7c8acd7eddfb507c9042623d7e48e1fa4436edff2e10de9249e4a73bc66e0e",
+      "issue_id": "iss_3b7c8acd7eddfb50",
+      "issue_type": "validation_evidence_consistency",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Add macOS to the limits column of the independent corrective recheck row so both sets of results carry their platform.",
+      "rubric_impact": null,
+      "severity_rationale": "A reader using the table to assess release evidence cannot tell which platform the independent results cover."
+    },
+    {
+      "affected_sections": [
+        "inputs/specs/decisions/0001-adopt-cortext-component-scaffold.md#consequences",
+        "Audit Notes > Expected Boundary",
+        "Audit Notes > Specs To Check > Recorded evidence for interpreting links in the plan"
+      ],
+      "authority_impact": null,
+      "baseline_severity": "minor",
+      "claim": "The adoption decision calls generation provenance unspecified, leaving the applicability of a generation manifest ambiguous.",
+      "determinism_impact": null,
+      "evidence": "The decision identifies manual adoption and pins the component profile and shared base, but its final sentence leaves template generation provenance unspecified. The audit boundary identifies manual adoption as the change and the template evidence assigns generation manifests to newly generated snapshots.",
+      "feedback_id": "consistency-04",
+      "in_scope": true,
+      "invariant_violated": "version_lineage",
+      "issue_fingerprint": "58f4e8c8ba6bd0999e8b92ae4948c8be8813935901f1992ae98e89a61f1d5f45",
+      "issue_id": "iss_58f4e8c8ba6bd099",
+      "issue_type": "artifact_reference_consistency",
+      "normalized_severity": "minor",
+      "oscillation_key": null,
+      "recommended_change": "Replace the final provenance clause with an explicit statement that the pinned profile and shared base identify the source conventions for this manual adoption and that generation manifests apply to generated snapshots.",
+      "rubric_impact": null,
+      "severity_rationale": "The wording can send contributors looking for a generation record when the decision and pinned references are the adoption record."
+    }
+  ],
+  "profile": "consistency",
+  "reviewer": {
+    "model": "gpt-6.2-sol",
+    "name": "Codex",
+    "version": "1.0"
+  },
+  "round_number": 1
+}

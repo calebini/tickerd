@@ -1,0 +1,66 @@
+{
+  "audit_notes_hash": "a65b4c0ed369fae8154b355060848072e226b56ddc6818d306a4b193de2c32b4",
+  "audit_notes_path": "audit-notes.md",
+  "client": {
+    "model": "gpt-5.6-sol",
+    "name": "codex",
+    "version": "codex-cli 0.174.0-alpha.17"
+  },
+  "generated_at": "2026-12-08T16:52:17.661559+00:00",
+  "profile": "consistency",
+  "schema_version": "change-audit-manifest-v1",
+  "specs": [
+    {
+      "hash": "4a660a68f32ef92956d66a4705e6c80646e7d0e1e46e4ce1ae7923503a23e636",
+      "path": "inputs/README.md"
+    },
+    {
+      "hash": "a4c77ac8e0619dd3cb2c4a95c2767a068f5cc36d90d86b02ac4b2458b297eac2",
+      "path": "inputs/AGENTS.md"
+    },
+    {
+      "hash": "fa76da03f96226cedfa91c3cb8e02e86bb9322f2afffffe4ad6116960f4ca60b",
+      "path": "inputs/specs/HLD.md"
+    },
+    {
+      "hash": "2351f43ec7a4bb761effd5a5436bdf274a17af11667e3a431e2a3ba7841d27c3",
+      "path": "inputs/specs/repo-standard.md"
+    },
+    {
+      "hash": "87bbe435e1427ddea2852c8e35cb81a5fe15aa8f4a1192b174d8df66519e8888",
+      "path": "inputs/specs/decisions/0001-adopt-cortext-component-scaffold.md"
+    },
+    {
+      "hash": "5fcd0593d3fe91bc647ea08a32608ef7c4b4e18ceff8488b6e852f2936807834",
+      "path": "inputs/docs/work-tracking.md"
+    },
+    {
+      "hash": "189c728514e5213cffde121f7e5ed6d8edf3e2a4d1d38f8e3fbb23c124648954",
+      "path": "inputs/docs/implementation-plan.md"
+    },
+    {
+      "hash": "c126bfdcaf553d847adfdc0ced42b8520ff7707c6e6169ea1a236992c002453e",
+      "path": "inputs/docs/roadmap.md"
+    },
+    {
+      "hash": "0e71683d80b1aa040405061275ebb084bc1b312b8417953322ed1b878618001e",
+      "path": "inputs/specs/overview.md"
+    },
+    {
+      "hash": "7949883d7321fa5d764b30db17825774c67985c2f314339aa2084a8f55a29e82",
+      "path": "inputs/specs/runtime-contract.md"
+    },
+    {
+      "hash": "2705853d0cfaab939f532e4006370fe7e857d9fae9b42c74a637cb4d160eb975",
+      "path": "inputs/specs/compatibility.md"
+    },
+    {
+      "hash": "e987cf442a2bed7c7143e21d132d7f1c6e111ee38c2e0d8a54e539322ad11134",
+      "path": "inputs/docs/conformance.md"
+    },
+    {
+      "hash": "e22be484d17229fc56b4ae4ed040ddc80fe607c7848a8f41bc6f3f43664f0297",
+      "path": "inputs/whetstone_runs/robustness-spec-audit-009-canonical-reasons-recheck/assessment.md"
+    }
+  ]
+}

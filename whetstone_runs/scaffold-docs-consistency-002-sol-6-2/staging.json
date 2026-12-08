@@ -1,0 +1,92 @@
+{
+  "baseline": "5ea1e3d36bfedfc21f38f6ec58d742367a12c6f0",
+  "files": [
+    {
+      "role": "candidate",
+      "source_path": "README.md",
+      "staged_path": "inputs/README.md",
+      "sha256": "4a660a68f32ef92956d66a4705e6c80646e7d0e1e46e4ce1ae7923503a23e636"
+    },
+    {
+      "role": "candidate",
+      "source_path": "AGENTS.md",
+      "staged_path": "inputs/AGENTS.md",
+      "sha256": "a4c77ac8e0619dd3cb2c4a95c2767a068f5cc36d90d86b02ac4b2458b297eac2"
+    },
+    {
+      "role": "candidate",
+      "source_path": "specs/HLD.md",
+      "staged_path": "inputs/specs/HLD.md",
+      "sha256": "fa76da03f96226cedfa91c3cb8e02e86bb9322f2afffffe4ad6116960f4ca60b"
+    },
+    {
+      "role": "candidate",
+      "source_path": "specs/repo-standard.md",
+      "staged_path": "inputs/specs/repo-standard.md",
+      "sha256": "2351f43ec7a4bb761effd5a5436bdf274a17af11667e3a431e2a3ba7841d27c3"
+    },
+    {
+      "role": "candidate",
+      "source_path": "specs/decisions/0001-adopt-cortext-component-scaffold.md",
+      "staged_path": "inputs/specs/decisions/0001-adopt-cortext-component-scaffold.md",
+      "sha256": "87bbe435e1427ddea2852c8e35cb81a5fe15aa8f4a1192b174d8df66519e8888"
+    },
+    {
+      "role": "candidate",
+      "source_path": "docs/work-tracking.md",
+      "staged_path": "inputs/docs/work-tracking.md",
+      "sha256": "5fcd0593d3fe91bc647ea08a32608ef7c4b4e18ceff8488b6e852f2936807834"
+    },
+    {
+      "role": "candidate",
+      "source_path": "docs/implementation-plan.md",
+      "staged_path": "inputs/docs/implementation-plan.md",
+      "sha256": "189c728514e5213cffde121f7e5ed6d8edf3e2a4d1d38f8e3fbb23c124648954"
+    },
+    {
+      "role": "candidate",
+      "source_path": "docs/roadmap.md",
+      "staged_path": "inputs/docs/roadmap.md",
+      "sha256": "c126bfdcaf553d847adfdc0ced42b8520ff7707c6e6169ea1a236992c002453e"
+    },
+    {
+      "role": "reference",
+      "source_path": "specs/overview.md",
+      "staged_path": "inputs/specs/overview.md",
+      "sha256": "0e71683d80b1aa040405061275ebb084bc1b312b8417953322ed1b878618001e"
+    },
+    {
+      "role": "reference",
+      "source_path": "specs/runtime-contract.md",
+      "staged_path": "inputs/specs/runtime-contract.md",
+      "sha256": "7949883d7321fa5d764b30db17825774c67985c2f314339aa2084a8f55a29e82"
+    },
+    {
+      "role": "reference",
+      "source_path": "specs/compatibility.md",
+      "staged_path": "inputs/specs/compatibility.md",
+      "sha256": "2705853d0cfaab939f532e4006370fe7e857d9fae9b42c74a637cb4d160eb975"
+    },
+    {
+      "role": "reference",
+      "source_path": "docs/conformance.md",
+      "staged_path": "inputs/docs/conformance.md",
+      "sha256": "e987cf442a2bed7c7143e21d132d7f1c6e111ee38c2e0d8a54e539322ad11134"
+    },
+    {
+      "role": "reference",
+      "source_path": "whetstone_runs/robustness-spec-audit-009-canonical-reasons-recheck/assessment.md",
+      "staged_path": "inputs/whetstone_runs/robustness-spec-audit-009-canonical-reasons-recheck/assessment.md",
+      "sha256": "e22be484d17229fc56b4ae4ed040ddc80fe607c7848a8f41bc6f3f43664f0297"
+    }
+  ],
+  "notes_sha256": "a65b4c0ed369fae8154b355060848072e226b56ddc6818d306a4b193de2c32b4",
+  "runtime": "stable 0.4.0 c8f1a3c2808734030ce17fb8cd2048ae5b783329",
+  "workflow": "audit-change",
+  "profile": "consistency",
+  "client": "codex",
+  "requested_model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "timeout_seconds": 360,
+  "prior_packet": "scaffold-docs-consistency-001"
+}

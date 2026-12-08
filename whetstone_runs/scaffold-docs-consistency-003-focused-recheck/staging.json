@@ -1,0 +1,44 @@
+{
+  "baseline": "5ea1e3d36bfedfc21f38f6ec58d742367a12c6f0",
+  "prior_audit": "scaffold-docs-consistency-002-sol-6-2",
+  "files": [
+    {
+      "role": "candidate",
+      "source_path": "specs/HLD.md",
+      "staged_path": "inputs/specs/HLD.md",
+      "sha256": "c028537aff16d2ab4c707c479dc7c2e881527e488f276464567d48e68071706c"
+    },
+    {
+      "role": "candidate",
+      "source_path": "docs/implementation-plan.md",
+      "staged_path": "inputs/docs/implementation-plan.md",
+      "sha256": "8038cd5ed6d4acf06f23950588574c5c34b324884ea70e8865e1d2a3f9ed1c91"
+    },
+    {
+      "role": "candidate",
+      "source_path": "specs/decisions/0001-adopt-cortext-component-scaffold.md",
+      "staged_path": "inputs/specs/decisions/0001-adopt-cortext-component-scaffold.md",
+      "sha256": "59b44b43addb5019ea1280c1603dd9a616a34ff846b7f670c87240dbc5cd800c"
+    },
+    {
+      "role": "reference",
+      "source_path": "specs/runtime-contract.md",
+      "staged_path": "inputs/specs/runtime-contract.md",
+      "sha256": "7949883d7321fa5d764b30db17825774c67985c2f314339aa2084a8f55a29e82"
+    },
+    {
+      "role": "reference",
+      "source_path": "whetstone_runs/robustness-spec-audit-009-canonical-reasons-recheck/assessment.md",
+      "staged_path": "inputs/whetstone_runs/robustness-spec-audit-009-canonical-reasons-recheck/assessment.md",
+      "sha256": "e22be484d17229fc56b4ae4ed040ddc80fe607c7848a8f41bc6f3f43664f0297"
+    }
+  ],
+  "notes_sha256": "9a2be9626837ba76091f4a1624664bf1344277413aa95749d3660b00f6a6a2f2",
+  "runtime": "stable 0.4.0 c8f1a3c2808734030ce17fb8cd2048ae5b783329",
+  "workflow": "audit-change",
+  "profile": "consistency",
+  "client": "codex",
+  "requested_model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "timeout_seconds": 360
+}

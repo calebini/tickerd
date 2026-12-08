@@ -1,0 +1,34 @@
+{
+  "audit_notes_hash": "9a2be9626837ba76091f4a1624664bf1344277413aa95749d3660b00f6a6a2f2",
+  "audit_notes_path": "audit-notes.md",
+  "client": {
+    "model": "gpt-6.2-sol",
+    "name": "codex",
+    "version": "codex-cli 0.174.0-alpha.17"
+  },
+  "generated_at": "2026-12-08T18:47:48.229939+00:00",
+  "profile": "consistency",
+  "schema_version": "change-audit-manifest-v1",
+  "specs": [
+    {
+      "hash": "c028537aff16d2ab4c707c479dc7c2e881527e488f276464567d48e68071706c",
+      "path": "inputs/specs/HLD.md"
+    },
+    {
+      "hash": "8038cd5ed6d4acf06f23950588574c5c34b324884ea70e8865e1d2a3f9ed1c91",
+      "path": "inputs/docs/implementation-plan.md"
+    },
+    {
+      "hash": "59b44b43addb5019ea1280c1603dd9a616a34ff846b7f670c87240dbc5cd800c",
+      "path": "inputs/specs/decisions/0001-adopt-cortext-component-scaffold.md"
+    },
+    {
+      "hash": "7949883d7321fa5d764b30db17825774c67985c2f314339aa2084a8f55a29e82",
+      "path": "inputs/specs/runtime-contract.md"
+    },
+    {
+      "hash": "e22be484d17229fc56b4ae4ed040ddc80fe607c7848a8f41bc6f3f43664f0297",
+      "path": "inputs/whetstone_runs/robustness-spec-audit-009-canonical-reasons-recheck/assessment.md"
+    }
+  ]
+}
