@@ -3,11 +3,10 @@
 These are deployment follow-ups recorded for v0.3.0. Use the
 [implementation plan](implementation-plan.md) to track any item selected for work.
 
-- **Clean Linux validation.** Build and install the wheel from the v0.3.0 source
-  revision in a fresh environment. Check the declared minimum Python 3.11 and
-  the target deployment version. Exercise real signal handling, file locks, and
-  file-backed health and event sinks. Record the checked revision, environment,
-  and results in the implementation plan.
+- **Validate the target deployment environment.** Use the
+  [Python 3.11 Linux evidence](implementation-plan.md#linux-validation) as the
+  baseline. Repeat the wheel, signal, and file-lock checks if the deployment
+  uses a different Python version, architecture, or storage setup.
 - **Ownership and event retention in the deployment.** Check the target
   ownership backend and file paths for two observations from the independent
   review. A runner that loses its lease may still attempt terminal health
